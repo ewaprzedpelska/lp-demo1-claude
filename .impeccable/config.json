@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-15T15:32:01.940Z",
+        "reason": "BRIEF.md section 7 prescribes Geist as the UI/body face (team decision)"
+      }
+    ]
+  }
+}

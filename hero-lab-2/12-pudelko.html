@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12. Pudełko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
+<style>
+:root{--bg:#d9a3e4;--ink:#121212;--acc:#1f2bff;--light:#f6f0f8;--mute:#3d2f42}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 40px}
+.title{font:500 15px Geist,sans-serif;color:var(--mute);margin:0}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:16px 0 4px}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--light);cursor:pointer;font:500 15px Geist,sans-serif}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--acc);height:44px;margin:0}
+.ctl small{font-size:13px;color:var(--mute);flex-basis:100%}
+.hero{display:grid;grid-template-columns:minmax(280px,5fr) 7fr;gap:clamp(20px,4vw,56px);align-items:center;min-height:min(740px,88vh)}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.copy{position:relative;min-height:280px}
+.copy .st{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
+h1{font:400 clamp(40px,5.4vw,78px)/1.02 Newsreader,serif;letter-spacing:-.02em;margin:0 0 18px}
+h1 em{font-style:italic;color:var(--acc)}
+.sub{font-size:clamp(16px,1.4vw,19px);color:var(--mute);max-width:32ch;margin:0}
+.scene{position:relative;height:min(660px,80vh);min-height:520px}
+.ida{position:absolute;left:50%;top:6%;width:clamp(170px,19vw,240px);aspect-ratio:3/4;transform:translateX(-50%);background:#a77fb0;overflow:hidden;z-index:2}
+.ida img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 25%);filter:grayscale(.2) contrast(1.02)}
+.ida figcaption{position:absolute;left:0;right:0;bottom:0;padding:6px 9px;font:italic 15px Newsreader,serif;color:var(--light);background:linear-gradient(0deg,rgba(18,18,18,.55),transparent)}
+.it{position:absolute;left:0;top:0;will-change:transform,opacity;z-index:3}
+.note{font:italic 400 16px/1.15 Newsreader,serif;background:var(--light);color:var(--ink);padding:8px 10px 10px;max-width:150px}
+.tile{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;color:var(--light);font:600 19px Geist,sans-serif}
+.app{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--ink)}
+/* folder */
+.folder{position:absolute;left:50%;top:76%;width:190px;height:130px;margin:-65px 0 0 -95px;z-index:4;perspective:700px;opacity:0}
+.folder .back{position:absolute;inset:0;background:var(--ink);border-radius:4px 10px 10px 10px}
+.folder .back::before{content:"";position:absolute;left:0;top:-14px;width:72px;height:16px;background:var(--ink);border-radius:6px 6px 0 0}
+.folder .front{position:absolute;left:0;right:0;bottom:0;height:86%;background:#2b2b2b;border-radius:6px 6px 10px 10px;transform-origin:50% 100%;z-index:3}
+.sheet{position:absolute;left:50%;bottom:18px;width:128px;height:92px;margin-left:-64px;background:var(--light);border-radius:3px;padding:10px;font:italic 15px/1.15 Newsreader,serif;transform-origin:50% 120%;z-index:2;opacity:0}
+.one{position:absolute;left:50%;top:76%;z-index:5;display:flex;flex-direction:column;align-items:center;gap:8px;transform:translate(-50%,-50%);opacity:0}
+.one .tile{width:104px;height:104px;border-radius:24px;background:var(--acc);font:400 54px Newsreader,serif}
+.one span{font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="title">12. Pudełko</p>
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Na gotowej stronie ten suwak zastępuje przewijanie: Hero pokazuje chaos, a klamra na końcu ten sam motyw w spokoju.</small>
+</div>
+<section class="hero" aria-label="Koncepcja Pudełko">
+  <div class="copy">
+    <div class="st a"><h1>Jedna głowa to za mało na dwa domy.</h1><p class="sub">Cztery kanały, cztery miejsca, trzy przypomnienia, jedna głowa.</p></div>
+    <div class="st b" aria-hidden="true" style="opacity:0"><h1>Przestań pamiętać <em>za dwoje.</em></h1><p class="sub">Pomagamy rodzicom, którzy wychowują dziecko w dwóch domach, przestać pamiętać za dwoje.</p></div>
+  </div>
+  <div class="scene" id="scene">
+    <figure class="ida" id="ida" style="margin:0"><img src="../assets/family-2.jpg" alt="Ida" onerror="this.remove()"><figcaption>Ida</figcaption></figure>
+    <div class="folder" id="folder" aria-hidden="true">
+      <div class="back"></div>
+      <div class="sheet">Zmiana terminu</div><div class="sheet">Librus</div><div class="sheet">Kto zawozi skrzypce?</div><div class="sheet">Naprawa</div><div class="sheet">Rozliczenie</div>
+      <div class="front"></div>
+    </div>
+    <div class="one" id="one" aria-hidden="true"><div class="tile">N</div><span>„NAZWA”</span></div>
+  </div>
+</section>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const scene=$('#scene'),folder=$('#folder'),one=$('#one'),range=$('#p'),btn=$('#play');
+const C={ink:'#121212',blue:'#1f2bff',plum:'#5a3a63'};
+const ITEMS=[['note','Kto zawozi skrzypce?'],['app','W','WhatsApp',C.ink],['note','Szkoła zmienia terminy koncertów'],['app','L','Librus',C.blue],['note','Struna i mostek'],['app','M','Mail',C.plum],['note','Kto płaci za naprawę?'],['app','K','Kalendarz',C.ink],['note','Spójrz na Librusa'],['app','S','SMS',C.blue],['note','Przelew bez tytułu'],['app','D','Wydatki',C.plum],['note','Zdjęcia z koncertów'],['app','B','Bank',C.ink]];
+const els=ITEMS.map((d,i)=>{const e=document.createElement('div');e.className='it';e.setAttribute('aria-hidden','true');
+ e.innerHTML=d[0]==='note'?`<div class="note">${d[1]}</div>`:`<div class="app"><div class="tile" style="background:${d[3]}">${d[1]}</div>${d[2]}</div>`;
+ scene.appendChild(e);e._a=i*(Math.PI*2/ITEMS.length);e._r=i%2?1:.82;e._tilt=(i*53)%13-6;return e});
+const sheets=$$('.sheet'),front=$('.folder .front');
+let W=0,H=0,cx=0,cy=0,fx=0,fy=0;
+function size(){const s=scene.getBoundingClientRect(),r=$('#ida').getBoundingClientRect();W=s.width;H=s.height;cx=r.left-s.left+r.width/2;cy=r.top-s.top+r.height/2;fx=W/2;fy=H*.76}
+let P=0,phase=0;
+function render(){
+ const c=clamp(P/.4);                 // orbit grows
+ const fl=clamp((P-.4)/.22);          // fly into folder
+ const op=clamp((P-.64)/.14);         // folder fans open
+ const mo=clamp((P-.8)/.12);          // folder becomes the app tile
+ const R=Math.min(W*.46,H*.42);
+ els.forEach((e,i)=>{
+  const vis=clamp(c*ITEMS.length*1.2-i);
+  const a=e._a+phase;
+  let x=cx+Math.cos(a)*R*e._r,y=cy+Math.sin(a)*R*e._r*.78;
+  const lt=ease(clamp(fl*1.6-i*(.6/ITEMS.length)));   // staggered flight
+  x=lerp(x,fx,lt);y=lerp(y,fy-20,lt);
+  e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${e._tilt*(1-lt)}deg) scale(${1-lt*.7})`;
+  e.style.opacity=vis*(1-clamp((lt-.85)/.15));
+ });
+ // folder: appears, opens, fans, closes, morphs
+ folder.style.opacity=clamp((P-.36)/.06)*(1-mo);
+ folder.style.transform=`scale(${lerp(.8,1,clamp((P-.36)/.08))*(1-mo*.45)})`;
+ const fan=ease(op)*(1-ease(clamp(mo*2)));
+ front.style.transform=`rotateX(${-58*fan}deg)`;
+ sheets.forEach((s,i)=>{const k=i-(sheets.length-1)/2;
+  s.style.opacity=fan>0.02?1:0;
+  s.style.transform=`translate(${k*70*fan}px,${-70*fan-Math.abs(k)*-8*fan}px) rotate(${k*13*fan}deg)`});
+ one.style.opacity=ease(mo);one.style.transform=`translate(-50%,-50%) scale(${lerp(.55,1,ease(mo))})`;
+ $('#ida').style.opacity=1-.25*ease(fl)+.25*ease(mo);
+ const s=clamp((P-.88)/.1);$('.st.a').style.opacity=1-s;$('.st.b').style.opacity=s;
+ $('.st.a').setAttribute('aria-hidden',s>.5);$('.st.b').setAttribute('aria-hidden',s<=.5);
+}
+gsap.ticker.add((t,dt)=>{if(!RM){const c=clamp(P/.4),fl=clamp((P-.4)/.22);phase+=dt/1000*(.15+.7*c)*(1-fl)}render()});
+let play=null;
+function setP(v){P=v;range.value=Math.round(v*1000)}
+range.addEventListener('input',()=>{if(play){play.kill();play=null;btn.textContent='Odtwórz'}P=range.value/1000});
+btn.addEventListener('click',()=>{
+ if(play){play.kill();play=null;btn.textContent='Odtwórz';return}
+ const s={p:P>=1?0:P};btn.textContent='Pauza';
+ play=gsap.to(s,{p:1,duration:(1-s.p)*11,ease:'none',onUpdate:()=>setP(s.p),onComplete:()=>{play=null;btn.textContent='Odtwórz'}});
+});
+addEventListener('resize',size);size();
+document.fonts.ready.then(size);
+if(RM)setP(1);
+{const h=location.hash.match(/p=([\d.]+)/);if(h)setP(+h[1]);}
+</script>
+</body>
+</html>
+<!--
+SPEC (12. Pudełko)
+Idea: notes and letter app tiles circle around Ida (documentary portrait crop), then everything is packed into one folder, which fans open once and becomes our app tile.
+Interaction: chaos→calm slider (stand-in for scroll) sets progress P; Play tweens P to 1 in ~11 s; phases: orbit 0 to 0.4, fly-in 0.4 to 0.62, fan 0.64 to 0.78, morph 0.8 to 0.92.
+Chaos state: 14 items (paper notes in Newsreader italic, letter tiles WhatsApp, Librus, Mail, Kalendarz, SMS, Wydatki, Bank; all text from the section 9 journey) join one by one and orbit Ida faster as P rises.
+Calm state: items fly in a stagger into a black folder, its front flap drops and five sheets fan out (Zmiana terminu, Librus, Kto zawozi skrzypce?, Naprawa, Rozliczenie), then the folder closes and becomes a marker-blue tile „NAZWA”; headline becomes "Przestań pamiętać za dwoje."
+Tech: vanilla JS, GSAP ticker + tween, transforms only, Newsreader + Geist, palette B (liliowy plakat); photo onerror falls back to a plum tinted block; reduced motion shows the calm state.
+-->

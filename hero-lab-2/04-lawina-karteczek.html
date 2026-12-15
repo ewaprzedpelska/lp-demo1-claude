@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero lab 2 · 4. Lawina karteczek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--bg:#131312;--ink:#ecebe6;--mute:#a29e96;--line:#2d2c29;--acc:#2a3df2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:22px 16px 48px}
+.top h1{margin:0;font:500 28px/1.1 Newsreader,Georgia,serif}
+.top p{margin:6px 0 16px;color:var(--mute);font-size:15px;max-width:70ch}
+#stage{position:relative;height:min(78vh,720px);min-height:500px;border-radius:16px;overflow:hidden;background:#ece6da;color:#191816;user-select:none;touch-action:none}
+.hl{position:absolute;left:clamp(20px,6%,72px);right:clamp(20px,6%,72px);top:50%;transform:translateY(-50%);z-index:1}
+.hl h2{margin:0;font:400 clamp(40px,7vw,96px)/1 Newsreader,Georgia,serif;letter-spacing:-.015em;max-width:13ch}
+.hl p{margin:18px 0 0;font-size:clamp(15px,1.6vw,19px);max-width:44ch;opacity:.8}
+.swap{display:grid}.swap>*{grid-area:1/1}
+.note{position:absolute;left:0;top:0;width:var(--w);height:var(--w);padding:12px 12px;font:500 14px/1.25 Geist,sans-serif;color:#191816;background:#fff9e8;z-index:3;cursor:grab;will-change:transform;box-shadow:0 1px 0 rgba(0,0,0,.08),0 6px 14px -8px rgba(0,0,0,.35);display:flex;align-items:flex-start}
+.note.c2{background:#f3e3b9}.note.c3{background:#fff}.note.c4{background:#e6dccb}
+.note.drag{cursor:grabbing;z-index:9}
+.box{position:absolute;z-index:2;width:clamp(180px,22vw,260px);height:clamp(120px,15vw,170px);right:clamp(20px,6%,72px);bottom:clamp(44px,10%,76px);border:2px solid #191816;border-top-width:0;opacity:0;display:flex;align-items:flex-end;justify-content:center;padding:0 0 12px}
+.box span{position:absolute;left:0;right:0;top:calc(100% + 10px);text-align:center;font:500 15px Geist,sans-serif;color:#2a3df2}
+.hint{position:absolute;left:clamp(20px,6%,72px);bottom:18px;z-index:2;font-size:13px;opacity:.6}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:16px 0 4px}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font:500 16px Geist,sans-serif}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--acc);height:44px;margin:0}
+.ctl small{font-size:13px;color:var(--mute);flex-basis:100%}
+.pl{margin-top:16px;color:var(--mute);font-size:14px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <h1>4. Lawina karteczek</h1>
+  <p>Karteczki z kanałami i sprawami Idy spadają na nagłówek i go zasypują. Można je odciągać myszką. Suwak w prawo: wszystkie zsuwają się do jednego pudełka.</p>
+</div>
+<div id="stage">
+  <div class="hl">
+    <div class="swap"><h2 class="a">Jedna głowa to za mało na dwa domy.</h2><h2 class="b" style="opacity:0">Jedno miejsce. Dwie spokojne głowy.</h2></div>
+    <div class="swap"><p class="a">Cztery kanały, cztery miejsca, trzy przypomnienia, jedna głowa.</p><p class="b" style="opacity:0">Pomagamy rodzicom, którzy wychowują dziecko w dwóch domach, przestać pamiętać za dwoje.</p></div>
+  </div>
+  <div class="box" aria-hidden="true"><span>jedno miejsce</span></div>
+  <div id="notes" aria-hidden="true"></div>
+  <p class="hint">Przeciągnij karteczkę, żeby odsłonić tekst.</p>
+</div>
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <button id="again" type="button">Zrzuć jeszcze raz</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Na gotowej stronie ten suwak zastępuje przewijanie: Hero pokazuje chaos, a klamra na końcu prezentacji ten sam motyw w spokoju.</small>
+</div>
+<p class="pl">Test polskich znaków: ą ć ę ł ń ó ś ź ż Ą Ć Ę Ł Ń Ó Ś Ź Ż</p>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage=$('#stage'),wrap=$('#notes'),box=$('.box'),range=$('#p'),btn=$('#play');
+/* every label comes from BRIEF section 9.4 */
+const LABELS=['mail ze szkoły','kalendarz Google','zrzut ekranu','WhatsApp','SMS','mail','dziecko jako pośrednik','wyszukiwarka','telefon','wspólny dokument z wydatkami','aplikacja bankowa','Zmiana terminu','Cisza i przypominanie','Pęknięte skrzypce','Zgrzyt przed koncertem','Rozliczenie','4 kanały kontaktu z tatą','4 miejsca z ustaleniami','3 przypomnienia o jednym koncercie','1 głowa, która trzyma wszystko'];
+let W,H,S,notes=[];
+function size(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;S=Math.round(clamp(W/8.5,92,132));stage.style.setProperty('--w',S+'px')}
+function spawn(){
+ size();wrap.innerHTML='';notes=[];
+ const n=Math.round(clamp(W*H/(S*S*.62),20,60));
+ for(let i=0;i<n;i++){
+  const el=document.createElement('div');el.className='note c'+(1+i%4);el.textContent=LABELS[i%LABELS.length];wrap.appendChild(el);
+  notes.push({el,x:S/2+Math.random()*(W-S),y:-S-i*S*.55-Math.random()*S,vx:(Math.random()-.5)*60,vy:0,a:(Math.random()-.5)*30,va:0,ra:(Math.random()-.5)*14,drag:false});
+ }
+ if(RM)settle(400);
+}
+function settle(k){for(let i=0;i<k;i++)step(1/60)}
+const R=()=>S*.5;
+function step(dt){
+ const g=1800,r=R();
+ for(const n of notes){if(n.drag)continue;n.vy+=g*dt;n.vx*=.995;n.x+=n.vx*dt;n.y+=n.vy*dt;n.a+=n.va*dt;n.va*=.96;
+  if(n.y>H-r){n.y=H-r;n.vy*=-.15;n.vx*=.8;n.va+=(n.ra-n.a)*.4}
+  if(n.x<r){n.x=r;n.vx*=-.3}if(n.x>W-r){n.x=W-r;n.vx*=-.3}}
+ /* simple circle relaxation so notes pile up instead of overlapping fully */
+ for(let it=0;it<3;it++)for(let i=0;i<notes.length;i++)for(let j=i+1;j<notes.length;j++){
+  const A=notes[i],B=notes[j],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||.01,m=r*1.55;
+  if(d<m){const o=(m-d)/2,ux=dx/d,uy=dy/d,wa=A.drag?0:1,wb=B.drag?0:1,s=wa+wb||1;
+   A.x-=ux*o*2*wa/s;A.y-=uy*o*2*wa/s;B.x+=ux*o*2*wb/s;B.y+=uy*o*2*wb/s;
+   if(uy>.3){if(!B.drag)B.vy=Math.min(B.vy,A.vy);B.va+=(B.ra-B.a)*.05}else if(uy<-.3&&!A.drag){A.vy=Math.min(A.vy,B.vy)}
+   const rv=(B.vx-A.vx)*.05;if(!A.drag)A.vx+=rv;if(!B.drag)B.vx-=rv}}
+}
+/* drag */
+let grab=null;
+wrap.addEventListener('pointerdown',e=>{const el=e.target.closest('.note');if(!el||P>.4)return;const n=notes.find(n=>n.el===el);grab={n,ox:e.clientX,oy:e.clientY,lx:e.clientX,ly:e.clientY,t:performance.now()};n.drag=true;el.classList.add('drag');stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!grab)return;const n=grab.n,now=performance.now(),dt=Math.max(.008,(now-grab.t)/1000);n.x+=e.clientX-grab.lx;n.y+=e.clientY-grab.ly;n.vx=(e.clientX-grab.lx)/dt;n.vy=(e.clientY-grab.ly)/dt;n.a+=(e.clientX-grab.lx)*.15;grab.lx=e.clientX;grab.ly=e.clientY;grab.t=now});
+const drop=()=>{if(!grab)return;grab.n.drag=false;grab.n.vx=clamp(grab.n.vx,-1500,1500);grab.n.vy=clamp(grab.n.vy,-1500,1500);grab.n.el.classList.remove('drag');grab=null};
+stage.addEventListener('pointerup',drop);stage.addEventListener('pointercancel',drop);
+/* render */
+let P=0,play=null;
+function render(){
+ const s=ease(clamp((P-.35)/.5)),br=box.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+ const bx=br.left-sr.left+br.width/2,by=br.top-sr.top+br.height-S*.32;
+ box.style.opacity=clamp((P-.3)/.2);
+ notes.forEach((n,i)=>{
+  /* stacked target inside the box, slightly fanned like a pile of filed paper */
+  const k=i/notes.length,tx=bx+(k-.5)*S*.35,ty=by-i*1.6,ta=(k-.5)*10,sc=lerp(1,.62,s);
+  const d=clamp(s*1.4-k*.4);const de=ease(d);
+  const x=lerp(n.x,tx,de),y=lerp(n.y,ty,de),a=lerp(n.a,ta,de);
+  n.el.style.transform=`translate(${x-S/2}px,${y-S/2}px) rotate(${a}deg) scale(${lerp(1,sc,de)})`;
+ });
+ const sw=clamp((P-.75)/.2);document.querySelectorAll('.a').forEach(e=>e.style.opacity=1-sw);document.querySelectorAll('.b').forEach(e=>e.style.opacity=sw);
+ $('.hint').style.opacity=.6*(1-clamp(P/.3));
+}
+function toggle(){if(play){play=null;btn.textContent='Odtwórz';return}if(P>=1)P=0,range.value=0;play={h:0};btn.textContent='Pauza'}
+btn.addEventListener('click',toggle);
+$('#again').addEventListener('click',()=>{P=0;range.value=0;play=null;btn.textContent='Odtwórz';spawn()});
+range.addEventListener('input',()=>{P=range.value/1000;play=null;btn.textContent='Odtwórz'});
+addEventListener('keydown',e=>{if(e.key===' '&&!e.target.closest('input,button')){e.preventDefault();toggle()}});
+addEventListener('resize',()=>{size()});
+/* GSAP drives the frame loop; a plain rAF fallback keeps the demo alive offline */
+const TICK=f=>{if(window.gsap){gsap.ticker.add(f);return}let l=performance.now();const L=n=>{f(n/1000,n-l);l=n;requestAnimationFrame(L)};requestAnimationFrame(L)};
+TICK((t,dms)=>{
+ const dt=Math.min(.033,dms/1000);
+ if(play){if(P<1){P=clamp(P+dt/(RM?.01:7));range.value=P*1000}else if((play.h+=dt)>1.5){play=null;btn.textContent='Odtwórz'}}
+ if(!RM&&P<.5){step(dt/2);step(dt/2)}
+ render();
+});
+spawn();
+}
+</script>
+</body>
+</html>
+<!--
+SPEC (English)
+Idea: paper sticky notes labelled with Ida's real channels and journey stages (BRIEF 9.4) avalanche onto the hero headline and bury it: the mental load literally covers the message.
+Interaction: notes fall with simple gravity and circle-relaxation stacking; the visitor can grab and fling notes away to uncover the headline; "Zrzuć jeszcze raz" re-drops them; slider/Play stands in for scroll.
+Chaos state: 34 notes (22 on mobile) piled over "Jedna głowa to za mało na dwa domy.", tilted, overlapping, draggable, on paper #ece6da with ink #191816.
+Calm state: notes sweep one by one into a single open box labelled "jedno miejsce" (cobalt #2a3df2), shrinking into a neat pile; headline crossfades to "Jedno miejsce. Dwie spokojne głowy."
+Tech: vanilla JS + DOM divs with transforms, hand-rolled physics on gsap.ticker (GSAP 3 from cdnjs), Newsreader + Geist from Google Fonts, prefers-reduced-motion pre-settles the pile with no live motion.
+-->

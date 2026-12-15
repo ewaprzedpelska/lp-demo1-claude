@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>08 Ekran blokady</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--lilac:#d9a3e4;--ink:#121212;--blue:#1f2bff;--light:#f6f0f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--lilac);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+#stage{position:relative;height:min(82vh,760px);min-height:560px;overflow:hidden}
+.hl{position:absolute;left:clamp(16px,4%,56px);top:clamp(24px,8%,72px);width:min(540px,46%);z-index:5}
+.swap{display:grid}.swap>*{grid-area:1/1}
+.hl h1{margin:0;font:400 clamp(32px,4.8vw,64px)/1.02 Newsreader,Georgia,serif;letter-spacing:-.014em}
+.hl p{margin:18px 0 0;max-width:38ch;font-size:clamp(15px,1.5vw,18px);line-height:1.45}
+.hl q{display:block;margin-top:22px;font:italic 400 clamp(17px,1.7vw,21px)/1.3 Newsreader,Georgia,serif;quotes:none;max-width:34ch}
+.hl q::before{content:"„"}.hl q::after{content:"”"}
+.count{margin-top:18px;font-size:14px;font-variant-numeric:tabular-nums}
+/* phone */
+.phone{position:absolute;right:clamp(16px,9%,140px);top:6%;width:min(330px,40%);aspect-ratio:9/19;border-radius:46px;background:var(--ink);padding:12px}
+.screen{position:relative;height:100%;border-radius:36px;background:#2b2440;overflow:visible;color:#fff}
+.screen .clip{position:absolute;inset:0;border-radius:36px;overflow:hidden;background:linear-gradient(#3a2f57,#1d1a2a)}
+.clock{position:absolute;left:0;right:0;top:9%;text-align:center}
+.clock small{display:block;font-size:14px;opacity:.85}
+.clock b{display:block;font:300 clamp(54px,6vw,76px)/1 Geist,sans-serif;letter-spacing:-.02em}
+.stack{position:absolute;left:10px;right:10px;top:34%;z-index:3}
+.n{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:18px;background:rgba(246,240,248,.92);color:var(--ink);font-size:13px;line-height:1.3;will-change:transform,opacity}
+.n i{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:600 15px Geist,sans-serif;font-style:normal;color:#fff}
+.n .h{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.n .h small{font-weight:400;color:#6a6470}
+.n.keep{background:var(--light);outline:2px solid var(--blue)}
+.home{position:absolute;bottom:10px;left:50%;width:34%;height:5px;margin-left:-17%;border-radius:3px;background:rgba(255,255,255,.7)}
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:16px 0 0}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--light);cursor:pointer;font:500 15px Geist,sans-serif}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px}
+.ctl input{flex:1;accent-color:var(--blue);height:44px;margin:0}
+.ctl small{flex-basis:100%;font-size:13px}
+.pl{font-size:13px;margin-top:8px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:760px){.hl{width:auto;right:16px}.hl q,.hl p{display:none}.phone{left:50%;right:auto;transform:translateX(-50%);top:30%;width:62%}}
+</style>
+</head>
+<body>
+<main>
+<div id="stage" aria-label="Koncepcja Ekran blokady">
+  <div class="hl">
+    <div class="swap">
+      <h1 class="a">Jedna głowa to za mało na dwa domy.</h1>
+      <h1 class="b" style="opacity:0">Przestań pamiętać za dwoje.</h1>
+    </div>
+    <div class="swap">
+      <p class="a">Cztery kanały, cztery miejsca, trzy przypomnienia, jedna głowa.</p>
+      <p class="b" style="opacity:0">Pomagamy rodzicom, którzy wychowują dziecko w dwóch domach, przestać pamiętać za dwoje.</p>
+    </div>
+    <q>Nikt nie lubi chyba dziesięciu komunikatorów i powiadomień z dziesięciu miejsc.</q>
+  </div>
+  <div class="phone" aria-hidden="true">
+    <div class="screen">
+      <div class="clip"><div class="clock"><small>czwartek</small><b>7:40</b></div><div class="home"></div></div>
+      <div class="stack"></div>
+    </div>
+  </div>
+</div>
+
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Suwak zastępuje przewijanie. Lewo: Hero, powiadomienia ze szkoły, Librusa, banku i od taty piętrzą się, aż wysypują się poza telefon. Prawo: klamra, zostaje jedno.</small>
+</div>
+<p class="pl">Test znaków: ą ć ę ł ń ó ś ź ż Ą Ć Ę Ł Ń Ó Ś Ź Ż</p>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// invented letter tiles, never real logos (brief 3.3)
+const APPS={S:['Mail ze szkoły','#5a4a2f'],L:['Librus','#1f2bff'],B:['Bank','#00522d'],T:['Tata','#121212'],W:['WhatsApp','#2f6b3a'],K:['Kalendarz','#db3c8a']};
+// every body line comes from BRIEF 9.4 / 9.6
+const FEED=[
+ ['S','Szkoła przesunęła koncert.'],
+ ['L','Szkoła zmienia terminy koncertów.'],
+ ['K','Koncert'],
+ ['W','zrzut ekranu'],
+ ['L','Informacje ze szkoły'],
+ ['T','ok'],
+ ['B','Przelew bez tytułu'],
+ ['S','Szkoła przesunęła koncert.'],
+ ['W','Gdzie są skrzypce?'],
+ ['K','Koncert'],
+ ['L','Szkoła zmienia terminy koncertów.'],
+ ['B','Przelew bez tytułu'],
+ ['T','ok'],
+ ['W','zrzut ekranu'],
+ ['S','Szkoła przesunęła koncert.'],
+ ['T','Gdzie są skrzypce?']
+];
+const stack=$('.stack');
+const mk=(k,txt,cls='')=>{const d=document.createElement('div');d.className='n '+cls;d.innerHTML=`<i style="background:${APPS[k][1]}">${k}</i><div><div class="h"><span>${APPS[k][0]}</span><small>teraz</small></div><div>${txt}</div></div>`;stack.appendChild(d);return d};
+const nodes=FEED.map(([k,t])=>mk(k,t));
+const keep=mk('T','Tata potwierdził: odbiera młodszą przed koncertem.','keep');
+const H=()=>nodes[0].offsetHeight+8;
+const tl=gsap.timeline({paused:true,defaults:{ease:'none'}});
+function build(){
+  tl.clear();
+  const h=H(),N=nodes.length;
+  gsap.set(nodes,{opacity:0,y:-30,scale:.96,x:0,rotation:0});
+  gsap.set(keep,{opacity:0,y:-20});
+  // chaos (0 to .55): each new one lands on top, the stack pushes down past the phone edge
+  nodes.forEach((n,i)=>{
+    const t=i*(.5/N);
+    tl.to(n,{opacity:1,y:0,scale:1,duration:.03,ease:'power2.out'},t);
+    // everything already in the stack moves down one slot
+    for(let j=0;j<i;j++){
+      const depth=i-j;
+      const spill=depth>5?(depth-5)*10:0; // once off the screen they skew and slide out
+      tl.to(nodes[j],{y:depth*h+spill*1.6,x:spill*(j%2?-1:1)*.9,rotation:spill*(j%2?-.12:.1),duration:.03,ease:'power2.out'},t);
+    }
+  });
+  tl.addLabel('turn',.58);
+  // calm: the pile clears, one confirmation remains
+  tl.to(nodes,{opacity:0,y:'+=60',duration:.12,stagger:{each:.006,from:'end'},ease:'power1.in'},'turn')
+    .to('.hl .a',{opacity:0,duration:.05},.62)
+    .to('.hl .b',{opacity:1,duration:.07},.68)
+    .to('.hl q',{opacity:.35,duration:.06},.66)
+    .to(keep,{opacity:1,y:0,duration:.08,ease:'power2.out'},.76)
+    .set({},{},1);
+}
+build();
+const range=$('#p'),btn=$('#play');let tw=null;
+const render=p=>tl.progress(p);
+addEventListener('resize',()=>{const p=tl.progress();build();render(p)});
+range.addEventListener('input',()=>{if(tw){tw.kill();tw=null;btn.textContent='Odtwórz'}render(range.value/1000)});
+btn.addEventListener('click',()=>{
+  if(tw){tw.kill();tw=null;btn.textContent='Odtwórz';return}
+  const o={p:range.value/1000>=1?0:range.value/1000};
+  btn.textContent='Pauza';
+  tw=gsap.to(o,{p:1,duration:7*(1-o.p),ease:'none',onUpdate:()=>{range.value=o.p*1000;render(o.p)},onComplete:()=>{tw=null;btn.textContent='Odtwórz'}});
+});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();btn.click()}});
+if(RM){range.value=1000;render(1)}else render(0);
+</script>
+</body>
+</html>
+<!--
+SPEC
+1. Idea: Ida's phone lock screen on a Thursday morning; notifications from school mail, Librus, the bank, WhatsApp and tata pile up until the stack spills off the phone.
+2. Interaction: chaos→calm slider (stands in for scroll) and Play scrub one paused GSAP timeline; Space toggles Play; letter tiles are invented, never real logos.
+3. Chaos state: 16 notifications land one by one on top, older ones are pushed down past the screen edge and skew out of the phone; headline "Jedna głowa to za mało na dwa domy." with the interview quote about ten messengers.
+4. Calm state: the pile drops away, one notification remains with a blue outline: "Tata potwierdził: odbiera młodszą przed koncertem."; headline "Przestań pamiętać za dwoje."
+5. Tech: vanilla JS + GSAP 3 (cdnjs) timeline.progress(p), rebuilt on resize; Newsreader + Geist from Google Fonts; palette B (lilac, ink, marker blue); reduced motion shows the final state.
+-->

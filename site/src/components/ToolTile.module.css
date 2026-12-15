@@ -1,0 +1,41 @@
+.tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+.letter {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  font: 600 13px / 1 var(--sans);
+  flex: none;
+}
+.lg {
+  flex-direction: column;
+  gap: 10px;
+  font-size: var(--fs-small);
+  text-align: center;
+}
+.lg .letter {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  font-size: 30px;
+  background: var(--paper);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.sm {
+  flex-direction: row;
+}
+
+.label {
+  display: block;
+}

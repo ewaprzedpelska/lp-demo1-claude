@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zdjęcie pod powiadomieniami · hero lab 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--paper:#ece6da;--ink:#191816;--acc:#2a3df2;--rule:#cfc7b8;--mute:#6b655b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+.stage{position:relative;flex:1;display:grid;grid-template-columns:minmax(280px,5fr) 7fr;gap:clamp(20px,4vw,64px);align-items:center;padding:clamp(20px,4vw,56px);overflow:hidden}
+.copy{position:relative;z-index:3;align-self:center}
+.swap{display:grid}
+.swap>*{grid-area:1/1}
+h1{font:400 clamp(40px,5.4vw,84px)/1.0 Newsreader,Georgia,serif;letter-spacing:-.015em;margin:0;text-wrap:balance}
+.sub{margin:22px 0 0;max-width:34ch;font-size:clamp(16px,1.4vw,19px);color:var(--mute)}
+.sub b{font-weight:500;color:var(--ink)}
+.prod{margin:22px 0 0;font:italic 400 20px/1.2 Newsreader,serif}
+
+.frame{position:relative;justify-self:center;width:min(100%,640px);aspect-ratio:4/3;max-height:100%}
+.photo{position:absolute;inset:0;overflow:hidden;background:#b9a990}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;will-change:filter}
+.photo.missing{background:repeating-linear-gradient(135deg,#c8b89c 0 14px,#c2b294 14px 28px)}
+.photo.missing img{display:none}
+.photo.missing::after{content:"zdjęcie rodziny (assets/family-1.jpg)";position:absolute;left:16px;bottom:12px;font-size:13px;color:#5d5444}
+.veil{position:absolute;inset:0;background:var(--paper);opacity:0;pointer-events:none}
+.cap{position:absolute;left:0;top:calc(100% + 10px);font-size:13px;color:var(--mute)}
+
+.n{position:absolute;left:0;top:0;width:min(78%,330px);display:grid;grid-template-columns:34px 1fr;gap:2px 10px;align-items:center;padding:10px 14px 11px 10px;background:#f8f5ef;color:var(--ink);border:1px solid var(--rule);border-radius:12px;font-size:14px;line-height:1.3;will-change:transform,opacity;opacity:0}
+.n i{grid-row:1/3;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:600 15px/1 Geist,sans-serif;font-style:normal;color:#f8f5ef;background:var(--ink)}
+.n small{font-size:12px;color:var(--mute)}
+.n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.ctl{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px clamp(20px,4vw,56px) 16px;border-top:1px solid var(--rule)}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);cursor:pointer;font-weight:500}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--acc);height:44px;margin:0}
+.ctl small{font-size:13px;color:var(--mute);flex-basis:100%}
+@media (max-width:760px){.stage{grid-template-columns:1fr;align-content:start}.frame{width:100%}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="copy">
+    <div class="swap">
+      <h1 id="h1a">Jedna głowa to za mało na dwa domy.</h1>
+      <h1 id="h1b" style="opacity:0">Jedno miejsce. Dwie spokojne głowy.</h1>
+    </div>
+    <div class="swap">
+      <p class="sub" id="suba">Cztery kanały, cztery miejsca, trzy przypomnienia, jedna głowa.</p>
+      <div id="subb" style="opacity:0"><p class="sub">Pomagamy rodzicom, którzy wychowują dziecko w dwóch domach, przestać pamiętać za dwoje.</p><p class="prod">„NAZWA”</p></div>
+    </div>
+  </div>
+  <div class="frame" id="frame">
+    <div class="photo" id="photo"><img id="img" src="../assets/family-1.jpg" alt="Rodzina: mama, tata i dwie córki" onerror="this.parentNode.classList.add('missing')"></div>
+    <div class="veil" id="veil"></div>
+  </div>
+</main>
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Ten suwak zastępuje przewijanie: na początku Hero (powiadomienia przykrywają rodzinę), na końcu klamra (powiadomienia znikają, zdjęcie zostaje).</small>
+</div>
+<script>
+// Notification copy: tool names and fragments taken only from BRIEF section 9.4
+const N=[
+ ['M','mail ze szkoły','Szkoła zmienia terminy koncertów'],
+ ['K','kalendarz Google','Ida wpisuje oba koncerty do kalendarza'],
+ ['W','WhatsApp','zrzut ekranu'],
+ ['S','SMS','Napisałam to w SMS-ie, żeby spojrzał na Librusa'],
+ ['L','Librus','nie spojrzał na tego Librusa'],
+ ['M','mail','Napisałam w mailu.'],
+ ['W','WhatsApp','„ok”'],
+ ['T','telefon','Ida szuka lutnika'],
+ ['W','WhatsApp','pękają struna i mostek'],
+ ['T','telefon','kto zawozi skrzypce i kto płaci za naprawę'],
+ ['W','WhatsApp','gdzie są skrzypce'],
+ ['S','SMS','Nie wiadomo, czy brak odpowiedzi oznacza zgodę.'],
+ ['D','wspólny dokument z wydatkami','koszt naprawy, na pół'],
+ ['B','aplikacja bankowa','zwrot bez tytułu przelewu'],
+ ['W','WhatsApp','Nikt nie lubi chyba dziesięciu komunikatorów'],
+ ['M','mail','Wieczorem przychodzi mail ze szkoły'],
+ ['S','SMS','„ok”'],
+ ['W','WhatsApp','kto się tym zajmie'],
+];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const frame=document.getElementById('frame'),photo=document.getElementById('photo'),img=document.getElementById('img'),veil=document.getElementById('veil');
+const h1a=document.getElementById('h1a'),h1b=document.getElementById('h1b'),suba=document.getElementById('suba'),subb=document.getElementById('subb');
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t*t*(3-2*t),easeOut=t=>1-Math.pow(1-t,3);
+// seeded random so positions are stable
+let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+// fixed slot order: the hero's first three land apart (top left, right middle, bottom left), the rest fill the gaps
+const SLOTS=[1,13,6,10,3,16,8,0,12,4,15,7,11,2,17,5,9,14];
+const els=N.map(([l,app,txt],i)=>{
+ const d=document.createElement('div');d.className='n';
+ d.innerHTML=`<i aria-hidden="true">${l}</i><small>${app}</small><span>${txt}</span>`;
+ frame.appendChild(d);
+ // grid-ish scatter so coverage becomes total: rows x 2 cols, jittered
+ const slot=SLOTS[i],row=slot%9,col=(slot/9|0);
+ return {d,gx:col+(rnd()-.5)*.14,gy:row/8.6+rnd()*.03-.02,rot:(rnd()-.5)*5,from:rnd()<.5?-1:1,
+   tIn:i===0?-1:.03+i/N.length*.55,       // hero (P=0) already shows the first few
+   tOut:.70+(N.length-1-i)/N.length*.2};   // newest leaves first, oldest last
+});
+// hero baseline: first 3 visible at P=0
+els.forEach((e,i)=>{if(i<3)e.tIn=-1});
+let W=0,H=0,nw=0,nh=0;
+function size(){const r=frame.getBoundingClientRect();W=r.width;H=r.height;nw=els[0].d.offsetWidth;nh=els[0].d.offsetHeight}
+function render(P){
+ const cover=clamp(P/.6);
+ // family fades under the pile; photo dims and loses colour, returns in calm phase
+ const back=ease(clamp((P-.82)/.15));
+ const sat=1-.85*cover*(1-back), dim=1-.35*cover*(1-back);
+ img.style.filter=`saturate(${sat}) brightness(${dim})`;
+ veil.style.opacity=(.55*ease(clamp((P-.35)/.3))*(1-back)).toFixed(3);
+ els.forEach((e,i)=>{
+  const a=e.tIn<0?1:easeOut(clamp((P-e.tIn)/.05));
+  const o=ease(clamp((P-e.tOut)/.06));
+  const x=clamp(e.gx,-.04,1.04)*(W-nw*.9)-nw*.05, y=e.gy*(H-nh*.4)-nh*.2;
+  const dx=(1-a)*24*e.from+o*(W+nw); // in: small slide; out: swipe right off the photo
+  const dy=(1-a)*-14;
+  e.d.style.transform=`translate(${x+dx}px,${y+dy}px) rotate(${e.rot*(1-o)}deg) scale(${.96+.04*a})`;
+  e.d.style.opacity=(a*(1-o)).toFixed(3);
+  e.d.style.zIndex=i+2;
+ });
+ const sw=ease(clamp((P-.78)/.12));
+ h1a.style.opacity=1-sw;h1b.style.opacity=sw;suba.style.opacity=1-sw;subb.style.opacity=sw;
+}
+// ambient life in the hero: the top notification breathes slightly (off for reduced motion)
+let P=0;const range=document.getElementById('p'),btn=document.getElementById('play');let tw=null;
+function set(v){P=v;range.value=v*1000;render(P)}
+range.addEventListener('input',()=>{if(tw){tw.kill();tw=null;btn.textContent='Odtwórz'}set(range.value/1000)});
+function toggle(){
+ if(tw){tw.kill();tw=null;btn.textContent='Odtwórz';return}
+ if(RM){set(P<.5?1:0);return}
+ if(P>=1)set(0);
+ const o={p:P};btn.textContent='Pauza';
+ tw=gsap.to(o,{p:1,duration:8*(1-P),ease:'none',onUpdate:()=>set(o.p),onComplete:()=>{tw=null;btn.textContent='Odtwórz'}});
+}
+btn.addEventListener('click',toggle);
+addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key===' '){e.preventDefault();toggle()}});
+addEventListener('resize',()=>{size();render(P)});
+img.addEventListener('load',()=>{size();render(P)});
+document.fonts.ready.then(()=>{size();render(P)});
+size();render(0);
+</script>
+</body>
+</html>
+<!--
+SPEC (EN)
+Idea: a real family photo is slowly buried under phone notifications built from the Customer Journey (mail ze szkoły, SMS, WhatsApp, Librus, bank) until the family is no longer visible; the image is the "why".
+Interaction: a chaos→calm range slider (stands in for scroll / ScrollTrigger scrub) plus a Play button (GSAP tween 0→1, space key toggles); progress drives every element deterministically, so scrubbing back works.
+Chaos state (P≈0 hero → 0.6): three notifications already sit on the photo, more stack in a jittered two-column pile, the photo desaturates, darkens and a paper veil hides the family; headline „Jedna głowa to za mało na dwa domy.”
+Calm state (P 0.7 → 1, closing): notifications swipe off one by one (newest first), the photo returns to full colour and stays; headline „Jedno miejsce. Dwie spokojne głowy.” plus the value line and „NAZWA”.
+Tech: vanilla JS + GSAP 3 (cdnjs) for the Play tween, DOM notifications positioned via transforms, Newsreader + Geist (Google Fonts), palette A (#ece6da/#191816/#2a3df2), img onerror → tinted placeholder block, prefers-reduced-motion → Play jumps between end states.
+-->
