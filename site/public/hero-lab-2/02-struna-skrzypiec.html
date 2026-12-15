@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Struna skrzypiec · hero lab 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--paper:#ece6da;--ink:#191816;--acc:#2a3df2;--rule:#cfc7b8;--mute:#6b655b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.stage{position:relative;flex:1;overflow:hidden;cursor:crosshair}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.copy{position:absolute;left:clamp(20px,5vw,72px);top:clamp(20px,6vh,72px);right:clamp(20px,5vw,72px);pointer-events:none;z-index:2}
+.swap{display:grid}.swap>*{grid-area:1/1}
+h1{font:400 clamp(40px,5.6vw,88px)/1.0 Newsreader,Georgia,serif;letter-spacing:-.015em;margin:0;max-width:15ch;text-wrap:balance}
+.sub{margin:18px 0 0;max-width:40ch;font-size:clamp(16px,1.4vw,19px);color:var(--mute)}
+.prod{margin:14px 0 0;font:italic 400 20px/1.2 Newsreader,serif}
+.cj{position:absolute;left:clamp(20px,5vw,72px);right:clamp(20px,5vw,72px);bottom:clamp(18px,4vh,40px);z-index:2;pointer-events:none;display:grid;gap:6px}
+.cj h2{margin:0;font:italic 400 22px/1.2 Newsreader,serif}
+.cj .stg{font-size:15px;color:var(--mute);max-width:60ch;min-height:3em}
+.cj .stg b{color:var(--ink);font-weight:500}
+.ctl{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px clamp(20px,4vw,56px) 16px;border-top:1px solid var(--rule)}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);cursor:pointer;font-weight:500}
+.ctl button.ghost{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+.ctl button.ghost[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--acc);height:44px;margin:0}
+.ctl small{font-size:13px;color:var(--mute);flex-basis:100%}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <canvas id="cv" aria-label="Struna skrzypiec napięta przez cały ekran. Drży pod kursorem, napina się z każdym etapem tygodnia Idy i pęka przed koncertem."></canvas>
+  <div class="copy">
+    <div class="swap">
+      <h1 id="h1a">Jedna głowa to za mało na dwa domy.</h1>
+      <h1 id="h1b" style="opacity:0">Lżejsza głowa, dwa spokojniejsze domy.</h1>
+    </div>
+    <div class="swap">
+      <p class="sub" id="suba">Cztery kanały, cztery miejsca, trzy przypomnienia, jedna głowa.</p>
+      <div id="subb" style="opacity:0"><p class="sub">Pomagamy rodzicom, którzy wychowują dziecko w dwóch domach, przestać pamiętać za dwoje.</p><p class="prod">„NAZWA”</p></div>
+    </div>
+  </div>
+  <div class="cj" aria-live="polite">
+    <h2>Jeden tydzień Idy.</h2>
+    <div class="stg" id="stg"></div>
+  </div>
+</main>
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <button id="snd" class="ghost" type="button" aria-pressed="false">Dźwięk</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Suwak zastępuje przewijanie. Przeciągnij kursorem przez strunę, żeby ją szarpnąć. Dźwięk włącza się dopiero po kliknięciu „Dźwięk”.</small>
+</div>
+<script>
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t;
+// stages and emotions: BRIEF 9.4
+const ST=[
+ ['Zmiana terminu','Zaniepokojona'],
+ ['Cisza i przypominanie','Niepewna i zirytowana'],
+ ['Pęknięte skrzypce','Zmęczona i przytłoczona'],
+ ['Zgrzyt przed koncertem','Zła i bezradna. To najgorszy moment całej historii.'],
+ ['Koncerty','Ulga i duma. To jedyny moment na plus w całej historii.'],
+ ['Rozliczenie','Zmęczenie i stres przy rozliczeniu'],
+];
+// progress map: 0–.5 stages 1–4 tighten, .5 snap (stage 4), .5–.74 broken, .74–.94 retune (stage 5), .94–1 calm (stays on stage 5)
+const SNAP=.5,RT0=.74,RT1=.94;
+function stageAt(P){if(P<SNAP)return Math.min(3,Math.floor(P/SNAP*4));if(P<RT0)return 3;return 4} // calm ends on „Koncerty”, the only positive stage
+
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),stage=document.getElementById('stage');
+let W=0,H=0,DPR=1,x0=0,x1=0,y0=0;
+const NP=160,u=new Float32Array(NP),v=new Float32Array(NP);
+function size(){DPR=Math.min(2,devicePixelRatio||1);const r=stage.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);x0=W*.06;x1=W*.94;y0=H*.62}
+size();addEventListener('resize',size);
+
+// ---------- sound (only after a click on "Dźwięk") ----------
+let AC=null,soundOn=false;const sndBtn=document.getElementById('snd');
+sndBtn.addEventListener('click',()=>{
+ if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)()}
+ AC.resume();soundOn=!soundOn;sndBtn.setAttribute('aria-pressed',soundOn);
+ if(soundOn)pluckSound(.5);
+});
+function pluckSound(amp){ // short Karplus-Strong style pluck; pitch follows tension
+ if(!soundOn||!AC)return;
+ const f=196*Math.pow(2,tension()*1.1), sr=AC.sampleRate, len=Math.floor(sr*1.6), buf=AC.createBuffer(1,len,sr), d=buf.getChannelData(0);
+ const N=Math.max(2,Math.round(sr/f)), ring=new Float32Array(N);for(let i=0;i<N;i++)ring[i]=Math.random()*2-1;
+ const decay=lerp(.996,.990,P);
+ for(let i=0,k=0;i<len;i++,k=(k+1)%N){const n=(k+1)%N;ring[k]=decay*.5*(ring[k]+ring[n]);d[i]=ring[k]}
+ const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;g.gain.value=Math.min(.5,amp)*.6;s.connect(g).connect(AC.destination);s.start();
+}
+function snapSound(){
+ if(!soundOn||!AC)return;
+ const sr=AC.sampleRate,len=Math.floor(sr*.35),buf=AC.createBuffer(1,len,sr),d=buf.getChannelData(0);
+ for(let i=0;i<len;i++){const t=i/len;d[i]=(Math.random()*2-1)*Math.pow(1-t,6)*(i<sr*.004?1:.6)+Math.sin(i/sr*2*Math.PI*1800*(1-t*.6))*Math.pow(1-t,10)*.5}
+ const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;g.gain.value=.5;s.connect(g).connect(AC.destination);s.start();
+}
+function toneSound(){ // retuned: a soft clean A
+ if(!soundOn||!AC)return;
+ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='sine';o.frequency.value=440;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+2.4);
+ o.connect(g).connect(AC.destination);o.start(t);o.stop(t+2.5);
+}
+
+// ---------- string physics (1D wave equation) ----------
+let P=0;
+function tension(){return P<SNAP?P/SNAP:(P<RT0?0:ease(clamp((P-RT0)/(RT1-RT0)))*.55)}
+let mx=-1,my=-1,pmx=-1,pmy=-1;
+stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+stage.addEventListener('pointerleave',()=>{mx=my=pmx=pmy=-1});
+function idxAt(x){return Math.round(clamp((x-x0)/(x1-x0))*(NP-1))}
+function impulse(i,amt,w){for(let j=0;j<NP;j++){const d=(j-i)/w;v[j]+=amt*Math.exp(-d*d)}}
+
+let wasBroken=false,wasCalm=false,snapFlash=0;
+function step(dt,t){
+ const T=tension(),broken=P>=SNAP&&P<RT0;
+ const c2=.12+.36*T, damp=P>=RT0?.03:lerp(.012,.004,T);
+ // pointer crossing the string = pluck; hovering near = it trembles under the cursor
+ if(!broken&&mx>x0&&mx<x1&&pmx>=0){
+  const i=idxAt(mx),sy=y0+u[i];
+  const a=pmy-(y0+u[idxAt(pmx)]),b=my-sy;
+  if(a*b<0){const sp=clamp(Math.abs(my-pmy)/40,.2,1.4);impulse(i,(b>0?1:-1)*sp*(6-3*T),6+8*(1-T));pluckSound(sp)}
+  else if(Math.abs(b)<60){impulse(i,(Math.random()-.5)*(.6+2*T)*(1-Math.abs(b)/60),3)}
+ }
+ pmx=mx;pmy=my;
+ // nervous tremble grows with tension in the chaos phase
+ if(!RM&&P<SNAP){const k=.12+T*1.2;for(let s=0;s<2;s++)impulse(Math.random()*NP|0,(Math.random()-.5)*k,2+Math.random()*4)}
+ const sub=4;
+ for(let s=0;s<sub;s++){
+  for(let i=1;i<NP-1;i++)v[i]+=c2*(u[i-1]-2*u[i]+u[i+1])-damp*v[i];
+  for(let i=1;i<NP-1;i++)u[i]+=v[i]*.5;
+  u[0]=u[NP-1]=0;
+ }
+ // keep amplitude sane, and tighter strings move less
+ const lim=lerp(70,22,T);for(let i=0;i<NP;i++)u[i]=clamp(u[i],-lim,lim);
+ if(broken&&!wasBroken&&P<SNAP+.1){snapFlash=1;snapSound()}
+ if(P>=RT1&&!wasCalm){toneSound();impulse(NP/2|0,1.5,20)}
+ wasBroken=broken;wasCalm=P>=RT1;
+ if(broken){u.fill(0);v.fill(0)}
+}
+
+function draw(t){
+ cx.clearRect(0,0,W,H);
+ const T=tension(),calm=ease(clamp((P-RT0)/(RT1-RT0)));
+ const col=P>=RT0?mix('#191816','#2a3df2',calm):'#191816';
+ // thin rule + stage ticks under the string
+ cx.strokeStyle='#cfc7b8';cx.lineWidth=1;cx.beginPath();cx.moveTo(x0,y0+54);cx.lineTo(x1,y0+54);cx.stroke();
+ const si=stageAt(P);
+ cx.font='500 13px Geist, system-ui, sans-serif';cx.textAlign='center';
+ ST.forEach((s,i)=>{const x=lerp(x0,x1,(i+.5)/6);cx.fillStyle=i===si?'#191816':'#8a8377';cx.fillRect(x-.5,y0+50,1,9);cx.fillText(s[0],x,y0+78)});
+ // pegs
+ cx.fillStyle='#191816';[x0,x1].forEach(x=>{cx.beginPath();cx.arc(x,y0,5,0,7);cx.fill()});
+ const lw=lerp(1.4,2.6,T)+(P>=RT0?calm*1:0);
+ cx.lineWidth=lw;cx.lineCap='round';cx.strokeStyle=col;
+ if(P>=SNAP&&P<RT0||(P>=RT0&&calm<1)){
+  // broken halves curl back to their pegs; during retune they straighten and rejoin
+  const b=P<RT0?ease(clamp((P-SNAP)/.06)):1-calm, L=(x1-x0)/2*(1-.3*b);
+  // both halves recoil toward their pegs and curl downward, mirrored
+  [[x0,1],[x1,-1]].forEach(([px,dir])=>{
+   cx.beginPath();cx.moveTo(px,y0);
+   let x=px,y=y0;const n=60,ds=L/n;
+   for(let k=1;k<=n;k++){const s=k/n,ang=b*(s*s*3.4+s*.25);x+=dir*Math.cos(ang)*ds;y+=Math.sin(ang)*ds;cx.lineTo(x,y)}
+   cx.stroke();
+  });
+  if(snapFlash>0){cx.globalAlpha=snapFlash;cx.fillStyle='#191816';const mxp=(x0+x1)/2;for(let k=0;k<7;k++){const a=k/7*Math.PI*2;cx.fillRect(mxp+Math.cos(a)*(20+40*(1-snapFlash)),y0+Math.sin(a)*(20+40*(1-snapFlash)),2,2)}cx.globalAlpha=1;snapFlash=Math.max(0,snapFlash-.03)}
+ }else{
+  cx.beginPath();
+  for(let i=0;i<NP;i++){const x=lerp(x0,x1,i/(NP-1));i?cx.lineTo(x,y0+u[i]):cx.moveTo(x,y0+u[i])}
+  cx.stroke();
+ }
+}
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));const A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')})`}
+
+const h1a=document.getElementById('h1a'),h1b=document.getElementById('h1b'),suba=document.getElementById('suba'),subb=document.getElementById('subb'),stg=document.getElementById('stg');
+let lastSi=-1;
+function ui(){
+ const sw=ease(clamp((P-.86)/.1));
+ h1a.style.opacity=1-sw;h1b.style.opacity=sw;suba.style.opacity=1-sw;subb.style.opacity=sw;
+ const si=stageAt(P);if(si!==lastSi){lastSi=si;stg.innerHTML=`<b>${ST[si][0]}.</b> ${ST[si][1]}`}
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt,now/1000);draw(now/1000);ui();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+// ---------- controls ----------
+const range=document.getElementById('p'),btn=document.getElementById('play');let tw=null;
+function set(p){P=p;range.value=p*1000}
+range.addEventListener('input',()=>{if(tw){tw.kill();tw=null;btn.textContent='Odtwórz'}set(range.value/1000)});
+function toggle(){
+ if(tw){tw.kill();tw=null;btn.textContent='Odtwórz';return}
+ if(RM){set(P<.5?1:0);return}
+ if(P>=1)set(0);
+ const o={p:P};btn.textContent='Pauza';
+ tw=gsap.to(o,{p:1,duration:10*(1-P),ease:'none',onUpdate:()=>set(o.p),onComplete:()=>{tw=null;btn.textContent='Odtwórz'}});
+}
+btn.addEventListener('click',toggle);
+addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key===' '){e.preventDefault();toggle()}});
+</script>
+</body>
+</html>
+<!--
+SPEC (EN)
+Idea: one violin string spans the screen and stands for Ida's nerves through "Jeden tydzień Idy"; it tightens stage by stage, snaps at stage 4 („Zgrzyt przed koncertem”) and is retuned for the closing.
+Interaction: chaos→calm slider (stand-in for scroll) + Play (GSAP tween, space toggles); dragging the cursor across the string plucks it (1D wave equation on canvas), hovering near it makes it tremble; sound via WebAudio (Karplus-Strong pluck, pitch follows tension, snap noise, a clean A on retune) only after the user clicks „Dźwięk”.
+Chaos state: P 0→0.5 tension rises (thicker line, faster waves, growing random tremble), stage label under the rule moves through stages 1–4 with the emotion from section 9.4; at 0.5 it snaps, both halves curl back to their pegs.
+Calm state: P 0.74→0.94 the halves straighten and rejoin, the string turns cobalt and rings once softly; headline swaps to „Lżejsza głowa, dwa spokojniejsze domy.” with the value line and „NAZWA”.
+Tech: vanilla JS canvas (DPR-aware), GSAP 3 from cdnjs for Play, WebAudio created lazily on click, Newsreader + Geist, palette A; reduced motion: no random tremble, Play jumps between end states.
+-->

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero lab 2 · 5. Pętla przypomnień</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--bg:#131312;--ink:#ecebe6;--mute:#a29e96;--acc:#1f2bff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:22px 16px 48px}
+.top h1{margin:0;font:500 28px/1.1 Newsreader,Georgia,serif}
+.top p{margin:6px 0 16px;color:var(--mute);font-size:15px;max-width:70ch}
+#stage{position:relative;height:min(78vh,720px);min-height:500px;border-radius:16px;overflow:hidden;background:#d9a3e4;color:#121212}
+#ring{position:absolute;inset:0;pointer-events:none}
+#ring span{position:absolute;left:0;top:0;font:900 var(--fs)/1 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;white-space:pre;will-change:transform;transform-origin:50% 50%}
+#ring span.ok{color:#1f2bff}
+.mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:min(30ch,46%);z-index:2}
+.mid h2{margin:0;font:400 clamp(24px,3vw,40px)/1.05 Newsreader,Georgia,serif;letter-spacing:-.01em}
+.mid p{margin:12px auto 0;font-size:clamp(13px,1.3vw,16px);max-width:32ch;opacity:.8}
+.end{position:absolute;left:clamp(20px,6%,72px);right:clamp(20px,6%,72px);top:clamp(24px,9%,80px);opacity:0;z-index:2}
+.end h2{margin:0;font:400 clamp(36px,6vw,84px)/1 Newsreader,Georgia,serif;letter-spacing:-.015em}
+.end p{margin:14px 0 0;font-size:clamp(15px,1.6vw,19px);max-width:46ch}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:16px 0 4px}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font:500 16px Geist,sans-serif}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--acc);height:44px;margin:0}
+.ctl small{font-size:13px;color:var(--mute);flex-basis:100%}
+.pl{margin-top:16px;color:var(--mute);font-size:14px}
+.pl b{font:900 22px "Big Shoulders Display",sans-serif;color:var(--ink);text-transform:uppercase}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <h1>5. Pętla przypomnień</h1>
+  <p>Typograficzny plakat: „przypominam · cisza · przypominam · ok” krąży po okręgu coraz szybciej, bez końca. Suwak w prawo: pętla zwalnia, staje i rozwija się w jedną prostą linię.</p>
+</div>
+<div id="stage">
+  <div id="ring" aria-hidden="true"></div>
+  <div class="mid"><h2>Jedna głowa to za mało na dwa domy.</h2><p>Cztery kanały, cztery miejsca, trzy przypomnienia, jedna głowa.</p></div>
+  <div class="end"><h2>Przestań pamiętać za dwoje.</h2><p>Pomagamy rodzicom, którzy wychowują dziecko w dwóch domach, przestać pamiętać za dwoje.</p></div>
+</div>
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Na gotowej stronie ten suwak zastępuje przewijanie: Hero pokazuje chaos, a klamra na końcu prezentacji ten sam motyw w spokoju.</small>
+</div>
+<p class="pl">Test polskich znaków: <b>ą ć ę ł ń ó ś ź ż Ą Ć Ę Ł Ń Ó Ś Ź Ż</b> ą ć ę ł ń ó ś ź ż</p>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage=$('#stage'),ring=$('#ring'),range=$('#p'),btn=$('#play');
+const PHRASE='przypominam · cisza · przypominam · ok · ';
+let W,H,Rr,chars=[],L=0,fs;
+function build(){
+ const r=stage.getBoundingClientRect();W=r.width;H=r.height;
+ Rr=Math.min(W,H)*.36;fs=Math.max(22,Rr*.2);ring.style.setProperty('--fs',fs+'px');
+ ring.innerHTML='';chars=[];
+ /* measure one phrase, repeat it as many whole times as fit the circumference */
+ const probe=document.createElement('span');probe.textContent=PHRASE;ring.appendChild(probe);const pw=probe.getBoundingClientRect().width;probe.remove();
+ const reps=Math.max(1,Math.round(2*Math.PI*Rr/pw));
+ const txt=PHRASE.repeat(reps);let s=0;
+ const okStart=new Set();for(let k=0;k<reps;k++)okStart.add(k*PHRASE.length+PHRASE.indexOf('ok'));
+ [...txt].forEach((c,i)=>{const el=document.createElement('span');el.textContent=c;if(okStart.has(i)||okStart.has(i-1))el.className='ok';ring.appendChild(el);const w=el.getBoundingClientRect().width;chars.push({el,w,w0:w,s:s+w/2});s+=w});
+ /* scale so the text exactly closes the loop */
+ L=s;const k=2*Math.PI*Rr/L;chars.forEach(c=>{c.s*=k;c.w*=k});L*=k;
+}
+let P=0,play=null,rotR=0,tLoop=0;
+function render(dt){
+ const calm=ease(clamp(P/.45)),u=ease(clamp((P-.45)/.4));
+ /* hero: speed ramps up for 7 s, eases back in 1 s, ramps again: faster and faster, never settling */
+ tLoop=(tLoop+dt)%8;const ramp=tLoop<7?.25+Math.pow(tLoop/7,2.2)*3.4:lerp(3.65,.25,ease(tLoop-7));
+ const speed=RM?0:lerp(ramp,0,calm);
+ rotR+=speed*dt*Rr;
+ /* when calm, ease the loop so the phrase starts at the left end of the future line */
+ const snap=Math.ceil((rotR-L/2)/L)*L+L/2,rr=lerp(rotR,snap,ease(clamp((P-.3)/.15)));
+ /* one curve for both states: tangent to a horizontal line at the top anchor, curvature 1/R -> 0 */
+ const kappa=Math.max(1e-5,(1-u)/Rr),sc=lerp(1,Math.min(1,W*.9/L),u);
+ const cx=W/2,yA=lerp(H/2-Rr,H*.6,u);
+ chars.forEach(c=>{
+  let sg=(c.s+rr)%L;if(sg<0)sg+=L;if(sg>=L/2)sg-=L;
+  const ph=sg*kappa,x=cx+sc*Math.sin(ph)/kappa,y=yA+sc*(1-Math.cos(ph))/kappa;
+  c.el.style.transform=`translate(${x-c.w0/2}px,${y-fs/2}px) rotate(${ph}rad) scale(${sc})`;
+ });
+ $('.mid').style.opacity=1-clamp(P/.3);
+ $('.end').style.opacity=clamp((P-.8)/.15);
+}
+function toggle(){if(play){play=null;btn.textContent='Odtwórz';return}if(P>=1)P=0,range.value=0;play={h:0};btn.textContent='Pauza'}
+btn.addEventListener('click',toggle);
+range.addEventListener('input',()=>{P=range.value/1000;play=null;btn.textContent='Odtwórz'});
+addEventListener('keydown',e=>{if(e.key===' '&&!e.target.closest('input,button')){e.preventDefault();toggle()}});
+addEventListener('resize',build);
+document.fonts.ready.then(build);build();
+/* GSAP drives the frame loop; a plain rAF fallback keeps the demo alive offline */
+const TICK=f=>{if(window.gsap){gsap.ticker.add(f);return}let l=performance.now();const L=n=>{f(n/1000,n-l);l=n;requestAnimationFrame(L)};requestAnimationFrame(L)};
+TICK((t,dms)=>{
+ const dt=Math.min(.033,dms/1000);
+ if(play){if(P<1){P=clamp(P+dt/(RM?.01:7));range.value=P*1000}else if((play.h+=dt)>1.5){play=null;btn.textContent='Odtwórz'}}
+ render(dt);
+});
+}
+</script>
+</body>
+</html>
+<!--
+SPEC (English)
+Idea: a typographic poster loop, "przypominam · cisza · przypominam · ok", runs around a circle and keeps accelerating, the way Ida's reminders circle without end and she loses herself in remembering for two.
+Interaction: slider/Play stands in for scroll; in the hero the loop speeds up in 7 s cycles; moving toward calm slows it to a stop, then the circle unrolls (curvature to zero) into one straight line.
+Chaos state: lilac poster field #d9a3e4, ink #121212, heavy condensed caps (Big Shoulders Display 900) on a circle, "ok" in marker blue #1f2bff, headline + supporting line in the centre.
+Calm state: rotation stops, the ring opens into a single horizontal line of the same words, closing headline "Przestań pamiętać za dwoje." with the value line above.
+Tech: vanilla JS, each glyph a positioned span placed along a curve of variable curvature (circle to line) on gsap.ticker; GSAP 3 cdnjs; Google Fonts; reduced motion = no rotation.
+-->

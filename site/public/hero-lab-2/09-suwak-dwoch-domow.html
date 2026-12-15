@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>09 Suwak dwóch domów</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--paper:#ece6da;--ink:#191816;--cob:#2a3df2;--rule:#cfc7b8;--mute:#6b665d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+#stage{position:relative;height:min(82vh,760px);min-height:560px;overflow:hidden;display:flex;flex-direction:column;gap:20px;padding:clamp(16px,3%,40px) clamp(16px,4%,56px)}
+.hl{display:flex;flex-wrap:wrap;gap:8px 40px;align-items:end;justify-content:space-between}
+.swap{display:grid}.swap>*{grid-area:1/1}
+.hl h1{margin:0;font:400 clamp(30px,4.2vw,56px)/1.03 Newsreader,Georgia,serif;letter-spacing:-.012em;max-width:16ch}
+.hl p{margin:0;max-width:36ch;font-size:clamp(14px,1.4vw,17px);line-height:1.45;color:var(--mute)}
+/* calendar */
+.cal{position:relative;flex:1;min-height:0;touch-action:pan-y}
+.layer{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:auto 1fr;background:var(--paper)}
+.layer .d{border-left:1px solid var(--rule);padding:0 6px 8px;font:500 13px/1 Geist,sans-serif;color:var(--mute);padding-bottom:10px;border-bottom:1px solid var(--ink)}
+.layer .c{border-left:1px solid var(--rule);padding:8px 6px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.layer .d:first-child,.layer .c:nth-child(8){border-left:0}
+.ev{font-size:12.5px;line-height:1.25;padding:6px 8px;border-left:3px solid var(--ink);background:#f7f3ea;will-change:transform,opacity}
+.ev.t{border-left-color:var(--cob);color:var(--cob)}
+.who{position:absolute;top:-2px;font:500 13px/1 Geist,sans-serif;padding:4px 8px;background:var(--ink);color:var(--paper);z-index:3;transform:translateY(-120%)}
+.tata{clip-path:inset(0 0 0 var(--x,55%))}
+.tata .empty{grid-column:1/-1;grid-row:2;align-self:center;justify-self:center;font:italic 400 clamp(18px,2vw,24px)/1.2 Newsreader,Georgia,serif;color:var(--mute)}
+.div{position:absolute;top:-6px;bottom:0;left:var(--x,55%);width:44px;margin-left:-22px;cursor:ew-resize;z-index:4;display:flex;justify-content:center}
+.div::before{content:"";width:2px;background:var(--ink);height:100%}
+.div span{position:absolute;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:14px}
+.legend{display:flex;gap:18px;font-size:13px;opacity:0}
+.legend b{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:16px 0 0}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);cursor:pointer;font:500 15px Geist,sans-serif}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--cob);height:44px;margin:0}
+.ctl small{flex-basis:100%;font-size:13px;color:var(--mute)}
+.pl{font-size:13px;color:var(--mute);margin-top:8px}
+:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
+@media(max-width:760px){.ev{font-size:10.5px;padding:4px 5px}.layer .d{font-size:11px}.hl p{display:none}}
+</style>
+</head>
+<body>
+<main>
+<div id="stage" aria-label="Koncepcja Suwak dwóch domów">
+  <div class="hl">
+    <div class="swap">
+      <h1 class="a">Jedna głowa to za mało na dwa domy.</h1>
+      <h1 class="b" style="opacity:0">Lżejsza głowa, dwa spokojniejsze domy.</h1>
+    </div>
+    <div class="swap">
+      <p class="a">Bardziej chodzi o takie obciążenie moje mentalne, że wszystko jest w mojej głowie.</p>
+      <p class="b" style="opacity:0">Tata wie o zmianie w tym samym momencie co Ida. Oboje widzą ją we wspólnym kalendarzu z podziałem opieki.</p>
+    </div>
+  </div>
+  <div class="legend" aria-hidden="true"><span><b style="background:var(--ink)"></b>Ida</span><span><b style="background:var(--cob)"></b>tata</span></div>
+  <div class="cal" id="cal">
+    <div class="layer ida" id="ida"></div>
+    <div class="layer tata" id="tata"><div class="empty">Kalendarz taty</div></div>
+    <span class="who wi" style="left:0">Kalendarz Idy</span>
+    <span class="who wt">Kalendarz taty</span>
+    <div class="div" id="div" role="slider" tabindex="0" aria-label="Granica między kalendarzem Idy a kalendarzem taty" aria-valuemin="10" aria-valuemax="90" aria-valuenow="55"><span aria-hidden="true">⇆</span></div>
+  </div>
+</div>
+
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Suwak zastępuje przewijanie. Granicę w kalendarzu można przeciągać. Lewo: Hero, ten sam tydzień, u Idy pełny, u taty pusty. Prawo: klamra, jeden wspólny kalendarz w dwóch kolorach.</small>
+</div>
+<p class="pl">Test znaków: ą ć ę ł ń ó ś ź ż Ą Ć Ę Ł Ń Ó Ś Ź Ż</p>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DAYS=['pon','wt','śr','czw','pt','sob','nd'];
+// [day, text, owner in calm state ('i' Ida, 't' tata, null = disappears: the app reminds, not Ida)]
+// all labels come from BRIEF 9.4 and 9.6
+const EV=[
+ [0,'Mail ze szkoły','i'],[0,'Koncert','i'],[0,'Zrzut ekranu na WhatsAppie',null],
+ [1,'SMS do taty',null],[1,'Screen z Librusa',null],
+ [2,'Mail do taty',null],[2,'Szukam lutnika','i'],
+ [3,'Zawieźć skrzypce do lutnika','t'],[3,'Kto płaci za naprawę?',null],
+ [4,'Odbiera młodszą przed koncertem','t'],[4,'Koncert','i'],
+ [5,'Zdjęcia z koncertu','t'],
+ [6,'Naprawa skrzypiec, po połowie','i'],[6,'Przelew bez tytułu',null]
+];
+function grid(el,withEv){
+  DAYS.forEach(d=>{const h=document.createElement('div');h.className='d';h.textContent=d;el.appendChild(h)});
+  const cols=DAYS.map(()=>{const c=document.createElement('div');c.className='c';el.appendChild(c);return c});
+  return withEv?EV.map(([d,t,o])=>{const e=document.createElement('div');e.className='ev';e.textContent=t;e.dataset.o=o||'';cols[d].appendChild(e);return e}):[];
+}
+const evs=grid($('#ida'),true);grid($('#tata'),false);
+const cal=$('#cal'),dv=$('#div'),wt=$('.wt');
+let X=55;
+function setX(x){X=Math.max(10,Math.min(90,x));cal.style.setProperty('--x',X+'%');dv.setAttribute('aria-valuenow',Math.round(X));wt.style.left=`calc(${X}% + 8px)`}
+setX(55);
+// drag the divider
+let drag=false;
+dv.addEventListener('pointerdown',e=>{drag=true;dv.setPointerCapture(e.pointerId)});
+dv.addEventListener('pointermove',e=>{if(!drag)return;const r=cal.getBoundingClientRect();setX((e.clientX-r.left)/r.width*100)});
+dv.addEventListener('pointerup',()=>drag=false);
+dv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setX(X+(e.key==='ArrowRight'?5:-5))}});
+
+const gone=evs.filter(e=>!e.dataset.o),tata=evs.filter(e=>e.dataset.o==='t');
+const tl=gsap.timeline({paused:true,defaults:{ease:'none'}});
+// chaos: Ida's week fills up event by event, tata's half stays empty
+tl.from(evs,{opacity:0,y:-8,duration:.03,stagger:.03,ease:'power2.out'},0)
+  .addLabel('turn',.55)
+  // calm: divider and tata's empty half dissolve into one calendar
+  .to(['#tata','.div','.who'],{opacity:0,duration:.08},'turn')
+  .to('.hl .a',{opacity:0,duration:.05},.6)
+  .to('.hl .b',{opacity:1,duration:.07},.66)
+  .to(gone,{opacity:0,height:0,paddingTop:0,paddingBottom:0,marginTop:-6,duration:.1,stagger:.008},.64)
+  .to(tata,{borderLeftColor:'#2a3df2',color:'#2a3df2',duration:.06,stagger:.03},.78)
+  .to('.legend',{opacity:1,duration:.06},.82)
+  .set({},{},1);
+const range=$('#p'),btn=$('#play');let tw=null;
+const render=p=>{tl.progress(p);dv.style.pointerEvents=p>.55?'none':''};
+range.addEventListener('input',()=>{if(tw){tw.kill();tw=null;btn.textContent='Odtwórz'}render(range.value/1000)});
+btn.addEventListener('click',()=>{
+  if(tw){tw.kill();tw=null;btn.textContent='Odtwórz';return}
+  const o={p:range.value/1000>=1?0:range.value/1000};
+  btn.textContent='Pauza';
+  tw=gsap.to(o,{p:1,duration:7*(1-o.p),ease:'none',onUpdate:()=>{range.value=o.p*1000;render(o.p)},onComplete:()=>{tw=null;btn.textContent='Odtwórz'}});
+});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();btn.click()}});
+if(RM){range.value=1000;render(1)}else render(0);
+</script>
+</body>
+</html>
+<!--
+SPEC
+1. Idea: the same week (pon to nd) shown as two calendars split by a draggable divider: left of it Ida's calendar, full; right of it tata's calendar, empty.
+2. Interaction: drag the divider (pointer or arrow keys) to compare the two halves; chaos→calm slider (stands in for scroll) and Play scrub one paused GSAP timeline.
+3. Chaos state: Ida's week fills event by event (school mail, concerts, SMS, Librus screenshot, luthier, transfer without a title); tata's half shows only an empty grid; quote "Bardziej chodzi o takie obciążenie moje mentalne...".
+4. Calm state: divider and tata's empty layer dissolve, reminder chores disappear, tata's tasks turn cobalt: one shared calendar in two colours (ink = Ida, cobalt = tata); headline "Lżejsza głowa, dwa spokojniejsze domy."
+5. Tech: vanilla JS + GSAP 3 (cdnjs), clip-path inset driven by a CSS variable for the divider; Newsreader + Geist; palette A; reduced motion shows the final state.
+-->

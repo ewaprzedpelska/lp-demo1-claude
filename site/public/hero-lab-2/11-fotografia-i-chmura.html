@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>11. Fotografia i chmura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
+<style>
+:root{--bg:#ece6da;--ink:#191816;--acc:#2a3df2;--line:#cfc7b8;--mute:#5d574c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+.wrap{max-width:1400px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 40px}
+.title{font:500 15px Geist,sans-serif;color:var(--mute);margin:0}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:16px 0 16px}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font:500 15px Geist,sans-serif}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--acc);height:44px;margin:0}
+.ctl small{font-size:13px;color:var(--mute);flex-basis:100%}
+/* stage: full-bleed editorial photo */
+.stage{position:relative;height:min(780px,88vh);min-height:520px;overflow:hidden;background:#8d8577}
+.stage img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,60% 30%);filter:saturate(.85)}
+.stage.noimg{background:linear-gradient(180deg,#9c9384,#6f685c)}
+.stage.noimg::after{content:"brak zdjęcia: assets/family-1.jpg";position:absolute;right:16px;bottom:12px;font-size:12px;color:#ece6da;opacity:.7}
+.scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(25,24,22,.72) 0%,rgba(25,24,22,.45) 34%,rgba(25,24,22,0) 62%);pointer-events:none}
+.copy{position:absolute;left:clamp(20px,4vw,56px);bottom:clamp(24px,6vh,64px);width:min(560px,80%);color:#f3eee4;z-index:5}
+.copy .st{position:absolute;left:0;bottom:0;width:100%}
+h1{font:400 clamp(40px,5.6vw,82px)/1.0 Newsreader,serif;letter-spacing:-.02em;margin:0 0 16px}
+h1 em{font-style:italic}
+.sub{font-size:clamp(16px,1.4vw,19px);opacity:.85;max-width:34ch;margin:0}
+.cloud{position:absolute;inset:0;z-index:3;pointer-events:none}
+.it{position:absolute;left:0;top:0;will-change:transform,opacity}
+.note{font:italic 400 17px/1.15 Newsreader,serif;background:#f6f1e6;color:var(--ink);padding:9px 11px 11px;max-width:150px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.notif{display:flex;gap:9px;align-items:flex-start;width:230px;background:rgba(246,241,230,.96);color:var(--ink);border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.3}
+.notif b{font-weight:600;display:block}
+.tile{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;color:#f3eee4;font:600 20px Geist,sans-serif;flex:none}
+.notif .tile{width:30px;height:30px;border-radius:8px;font-size:14px}
+.app{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#f3eee4;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.one{position:absolute;left:0;top:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;pointer-events:none}
+.one .tile{width:92px;height:92px;border-radius:22px;background:var(--acc);font:400 46px Newsreader,serif}
+.one span{font-size:14px;color:#f3eee4;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.head-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border:1px dashed #fff;border-radius:50%;z-index:6;display:none}
+.debug .head-dot{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="title">11. Fotografia i chmura</p>
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Na gotowej stronie ten suwak zastępuje przewijanie. Punkt głowy mamy ustawia się atrybutami data-hx i data-hy na scenie (procenty). Klawisz D pokazuje ten punkt.</small>
+</div>
+</div>
+<section class="stage" id="stage" data-hx="58" data-hy="30" aria-label="Koncepcja Fotografia i chmura">
+  <img class="photo" src="../assets/family-1.jpg" alt="Ida z córkami, zdjęcie dokumentalne" onerror="this.remove();document.getElementById('stage').classList.add('noimg')">
+  <div class="scrim"></div>
+  <div class="cloud" id="cloud" aria-hidden="true"></div>
+  <div class="one" id="one" aria-hidden="true"><div class="tile">N</div><span>„NAZWA”</span></div>
+  <div class="head-dot" id="hd"></div>
+  <div class="copy">
+    <div class="st a"><h1>Jedna głowa to za mało na dwa domy.</h1><p class="sub">Cztery kanały, cztery miejsca, trzy przypomnienia, jedna głowa.</p></div>
+    <div class="st b" aria-hidden="true" style="opacity:0"><h1>Przestań pamiętać <em>za dwoje.</em></h1><p class="sub">Pomagamy rodzicom, którzy wychowują dziecko w dwóch domach, przestać pamiętać za dwoje.</p></div>
+  </div>
+</section>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const stage=$('#stage'),cloud=$('#cloud'),one=$('#one'),range=$('#p'),btn=$('#play');
+const TC={ink:'#191816',cob:'#2a3df2',grey:'#7d7568'};
+const ITEMS=[
+ ['notif','W','WhatsApp','Zrzut ekranu z Librusa',TC.ink],
+ ['note','Kto zawozi skrzypce?'],
+ ['app','L','Librus',TC.cob],
+ ['notif','M','Mail ze szkoły','Szkoła zmienia terminy koncertów.',TC.grey],
+ ['note','Struna i mostek'],
+ ['app','K','Kalendarz',TC.ink],
+ ['notif','S','SMS','Spójrz na Librusa.',TC.cob],
+ ['note','Kto płaci za naprawę?'],
+ ['app','D','Wydatki',TC.grey],
+ ['notif','T','Telefon','Gdzie są skrzypce?',TC.ink],
+ ['note','Lutnik'],
+ ['app','B','Bank',TC.cob],
+ ['notif','K','Kalendarz Google','Koncerty',TC.grey],
+ ['note','Przelew bez tytułu'],
+ ['app','S','Wyszukiwarka',TC.ink],
+ ['notif','W','WhatsApp','Tata: ok',TC.ink],
+ ['note','Zdjęcia z koncertów'],
+ ['app','A','Aparat',TC.grey]
+];
+const els=ITEMS.map((d,i)=>{const e=document.createElement('div');e.className='it';
+ if(d[0]==='note'){e.innerHTML=`<div class="note">${d[1]}</div>`}
+ else if(d[0]==='app'){e.innerHTML=`<div class="app"><div class="tile" style="background:${d[3]}">${d[1]}</div>${d[2]}</div>`}
+ else{e.innerHTML=`<div class="notif"><div class="tile" style="background:${d[4]}">${d[1]}</div><div><b>${d[2]}</b>${d[3]}</div></div>`}
+ cloud.appendChild(e);
+ // golden-angle spread, three orbit rings
+ e._a=i*2.39996;e._ring=[.55,.8,1.05][i%3];e._sp=(i%2?1:-1)*(.6+(i%5)*.12);e._tilt=((i*37)%11-5);
+ return e});
+let W=0,H=0,hx=0,hy=0;
+function size(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;hx=W*(+stage.dataset.hx/100);hy=H*(+stage.dataset.hy/100);$('#hd').style.left=hx+'px';$('#hd').style.top=hy+'px'}
+let P=0,phase=0;
+function render(){
+ const c=clamp(P/.5),k=ease(clamp((P-.55)/.3));
+ const R=Math.min(W,H*1.3)*.36;
+ const tx=hx+Math.min(170,W*.12),ty=hy+H*.05; // collapse point beside the head
+ els.forEach((e,i)=>{
+  const vis=clamp(c*ITEMS.length*1.15-i); // items join one by one
+  const a=e._a+phase*e._sp;
+  const r=R*e._ring*(.75+.25*c);
+  const depth=Math.sin(a); // front/back of the head
+  let x=hx+Math.cos(a)*r*1.25,y=hy+depth*r*.55-20;
+  x=lerp(x,tx,k);y=lerp(y,ty,k);
+  const s=(.82+.18*depth)*(1-k*.75);
+  e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${e._tilt*(1-k)}deg) scale(${s})`;
+  e.style.opacity=vis*(1-clamp((k-.6)/.35))*(depth<-.35&&k<.2?.55:1);
+  e.style.zIndex=Math.round((depth+1)*10);
+ });
+ const f=clamp((k-.7)/.3);
+ one.style.transform=`translate(${tx}px,${ty}px) translate(-50%,-50%) scale(${.6+.4*f})`;one.style.opacity=f;
+ const s=clamp((P-.86)/.1);$('.st.a').style.opacity=1-s;$('.st.b').style.opacity=s;
+ $('.st.a').setAttribute('aria-hidden',s>.5);$('.st.b').setAttribute('aria-hidden',s<=.5);
+}
+gsap.ticker.add((t,dt)=>{if(!RM){const c=clamp(P/.5),k=clamp((P-.55)/.3);phase+=dt/1000*(.12+.55*c)*(1-k)}render()});
+let play=null;
+function setP(v){P=v;range.value=Math.round(v*1000)}
+range.addEventListener('input',()=>{if(play){play.kill();play=null;btn.textContent='Odtwórz'}P=range.value/1000});
+btn.addEventListener('click',()=>{
+ if(play){play.kill();play=null;btn.textContent='Odtwórz';return}
+ const s={p:P>=1?0:P};btn.textContent='Pauza';
+ play=gsap.to(s,{p:1,duration:(1-s.p)*10,ease:'none',onUpdate:()=>setP(s.p),onComplete:()=>{play=null;btn.textContent='Odtwórz'}});
+});
+addEventListener('keydown',e=>{if(e.key==='d'||e.key==='D')stage.classList.toggle('debug')});
+addEventListener('resize',size);size();
+if(RM)setP(1);
+{const h=location.hash.match(/p=([\d.]+)/);if(h)setP(+h[1]);}
+</script>
+</body>
+</html>
+<!--
+SPEC (11. Fotografia i chmura)
+Idea: an editorial full-bleed photo of Ida with her daughters; a cloud of notes, notifications and letter app tiles orbits the mother's head, the mental load made visible.
+Interaction: chaos→calm slider (stand-in for scroll) sets progress P; Play tweens P to 1 in ~10 s; the head point is set by data-hx/data-hy on the stage (key D shows it).
+Chaos state: items join one by one on three elliptical rings, orbiting faster as P rises; items passing "behind" the head dim and shrink for depth.
+Calm state: rings stop and every item collapses into one point beside the head, replaced by a single cobalt tile „NAZWA”; headline becomes "Przestań pamiętać za dwoje." with the value line.
+Tech: vanilla JS, GSAP ticker + tween for playback, transforms only, Newsreader + Geist, palette A; onerror on the photo swaps to a tinted block; reduced motion shows the calm state with no orbit.
+-->

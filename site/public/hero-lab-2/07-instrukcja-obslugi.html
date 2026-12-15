@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07 Instrukcja obsługi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--paper:#ece6da;--ink:#191816;--cob:#2a3df2;--rule:#cfc7b8;--mute:#6b665d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+#stage{position:relative;height:min(80vh,740px);min-height:540px;overflow:hidden;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.hl{position:absolute;left:clamp(16px,4%,56px);top:clamp(24px,7%,64px);width:min(520px,42%);z-index:5}
+.swap{display:grid}.swap>*{grid-area:1/1}
+.hl h1{margin:0;font:400 clamp(30px,4.4vw,58px)/1.04 Newsreader,Georgia,serif;letter-spacing:-.012em}
+.hl h1 .n{color:var(--cob)}
+.hl p{margin:18px 0 0;max-width:40ch;font-size:clamp(15px,1.5vw,18px);line-height:1.45;color:var(--mute)}
+/* the manual */
+.book{position:absolute;right:clamp(16px,4%,56px);top:50%;transform:translateY(-50%);width:min(560px,50%);height:88%;perspective:1600px}
+.page{position:absolute;inset:0;background:#f7f3ea;border:1px solid var(--rule);padding:clamp(18px,3vw,34px);transform-origin:0 50%;display:flex;flex-direction:column;gap:10px}
+.page .top{display:flex;justify-content:space-between;font:500 12px/1 "Geist Mono",monospace;color:var(--mute);border-bottom:1px solid var(--ink);padding-bottom:10px}
+.page h2{margin:6px 0 0;font:400 clamp(24px,2.6vw,34px)/1.05 Newsreader,Georgia,serif}
+.page ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:0;flex:1;grid-auto-rows:1fr}
+.page li{display:grid;grid-template-columns:4.2em 1fr;gap:12px;align-items:start;border-top:1px solid var(--rule);padding:10px 0}
+.page li .k{font:500 12px/1.4 "Geist Mono",monospace;color:var(--mute);padding-top:4px}
+.page li b{display:block;font:500 16px/1.25 Geist,sans-serif}
+.page li span{display:block;font-size:14px;line-height:1.35;color:#3b3833;margin-top:3px}
+.page li .blank{display:grid;gap:7px;padding-top:6px}
+.page li .blank i{display:block;height:9px;background:repeating-linear-gradient(90deg,var(--rule) 0 6px,transparent 6px 10px);width:80%}
+.page li .blank i+i{width:55%}
+.page li .fill{opacity:0}
+.page li.todo .k{color:var(--cob)}
+.page .foot{font:12px/1.3 "Geist Mono",monospace;color:var(--mute);display:flex;justify-content:space-between}
+.loose{position:absolute;inset:0;background:#f7f3ea;border:1px solid var(--rule);transform-origin:0 50%}
+.stamp{position:absolute;right:8%;bottom:9%;border:2px solid var(--cob);color:var(--cob);font:500 13px/1.2 "Geist Mono",monospace;padding:8px 12px;transform:rotate(-4deg);opacity:0;z-index:4;max-width:60%}
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:16px 0 0}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);cursor:pointer;font:500 15px Geist,sans-serif}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--cob);height:44px;margin:0}
+.ctl small{flex-basis:100%;font-size:13px;color:var(--mute)}
+.pl{font-size:13px;color:var(--mute);margin-top:8px}
+:focus-visible{outline:2px solid var(--cob);outline-offset:2px}
+@media(max-width:760px){.hl{width:auto;right:16px}.book{width:auto;left:16px;right:16px;top:auto;bottom:16px;transform:none;height:58%}.hl p{display:none}}
+</style>
+</head>
+<body>
+<main>
+<div id="stage" aria-label="Koncepcja Instrukcja obsługi">
+  <div class="hl">
+    <div class="swap">
+      <h1 class="a">W <span class="n">77%</span> orzeczeń sąd mówi: wychowujcie razem. Nie mówi tylko, jak.</h1>
+      <h1 class="b" style="opacity:0">Przestań pamiętać za dwoje.</h1>
+    </div>
+    <div class="swap">
+      <p class="a">Cztery kanały, cztery miejsca, trzy przypomnienia, jedna głowa.</p>
+      <p class="b" style="opacity:0">Pomagamy rodzicom, którzy wychowują dziecko w dwóch domach, przestać pamiętać za dwoje.</p>
+    </div>
+  </div>
+
+  <div class="book" aria-hidden="false">
+    <div class="loose l3"></div><div class="loose l2"></div><div class="loose l1"></div>
+    <article class="page" id="pg">
+      <div class="top"><span>Instrukcja obsługi</span><span class="pn">str. 1 z 6</span></div>
+      <h2>Wychowujcie razem.</h2>
+      <ol>
+        <li><span class="k">Krok 1</span><div><b>Kalendarz</b><span>Szkoła przesunęła koncert. Dodajesz raz, tata widzi od razu.</span></div></li>
+        <li><span class="k">Krok 2</span><div><b>Wiadomość ze statusem</b><span>Tata potwierdził: odbiera młodszą przed koncertem.</span></div></li>
+        <li class="todo"><span class="k">Krok 3</span><div class="cell"><div class="blank"><i></i><i></i></div><div class="fill"><b>Zadanie</b><span>Zawieźć skrzypce do lutnika. Odpowiada: tata. Termin: czwartek.</span></div></div></li>
+        <li class="todo"><span class="k">Krok 4</span><div class="cell"><div class="blank"><i></i><i></i></div><div class="fill"><b>Filtr tonu</b><span>Ta wiadomość może zabrzmieć ostro. Chcesz ją napisać spokojniej?</span></div></div></li>
+        <li class="todo"><span class="k">Krok 5</span><div class="cell"><div class="blank"><i></i><i></i></div><div class="fill"><b>Nasze dziecko</b><span>Dzielimy się zdjęciami z koncertu.</span></div></div></li>
+        <li class="todo"><span class="k">Krok 6</span><div class="cell"><div class="blank"><i></i><i></i></div><div class="fill"><b>Wydatki i rozliczenia</b><span>Naprawa skrzypiec, po połowie. Akceptujesz?</span></div></div></li>
+      </ol>
+      <div class="foot"><span>„NAZWA”</span><span class="ft">2 z 6</span></div>
+    </article>
+    <p class="stamp">Jedno miejsce. Dwie spokojne głowy.</p>
+  </div>
+</div>
+
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Suwak zastępuje przewijanie. Lewo: Hero, instrukcja ma tylko dwa kroki, reszta stron jest pusta. Prawo: klamra, instrukcja jest kompletna.</small>
+</div>
+<p class="pl">Test znaków: ą ć ę ł ń ó ś ź ż Ą Ć Ę Ł Ń Ó Ś Ź Ż</p>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const todo=$$('.todo'),ft=$('.ft');
+const tl=gsap.timeline({paused:true,defaults:{ease:'none'}});
+// chaos: empty loose pages riffle open, nothing on them
+tl.to('.l1',{rotateY:-28,x:-14,duration:.12},0)
+  .to('.l2',{rotateY:-44,x:-22,duration:.14},.05)
+  .to('.l3',{rotateY:-60,x:-30,duration:.16},.1)
+  .to(todo.map(li=>li.querySelector('.blank')),{opacity:.35,duration:.1,stagger:.03},.12)
+  // turn: pages close back onto the manual
+  .to(['.l1','.l2','.l3'],{rotateY:0,x:0,duration:.1,ease:'power2.inOut'},.42)
+  .to('.hl .a',{opacity:0,y:-8,duration:.06},.48)
+  .to('.hl .b',{opacity:1,y:0,duration:.08},.54);
+// calm: each blank step fills in, one after another
+todo.forEach((li,i)=>{
+  const t=.56+i*.08;
+  tl.to(li.querySelector('.blank'),{opacity:0,duration:.03},t)
+    .fromTo(li.querySelector('.fill'),{opacity:0,y:6},{opacity:1,y:0,duration:.06,ease:'power2.out'},t+.02)
+    .to(li.querySelector('.k'),{color:'#191816',duration:.03},t+.02)
+    .call(()=>{},null,t);
+});
+tl.to('.stamp',{opacity:1,duration:.06},.92).set({},{},1);
+function setFoot(p){const n=2+todo.filter((li,i)=>p>=.58+i*.08).length;ft.textContent=n+' z 6'}
+const range=$('#p'),btn=$('#play');let tw=null;
+function render(p){tl.progress(p);setFoot(p)}
+range.addEventListener('input',()=>{if(tw){tw.kill();tw=null;btn.textContent='Odtwórz'}render(range.value/1000)});
+btn.addEventListener('click',()=>{
+  if(tw){tw.kill();tw=null;btn.textContent='Odtwórz';return}
+  const o={p:range.value/1000>=1?0:range.value/1000};
+  btn.textContent='Pauza';
+  tw=gsap.to(o,{p:1,duration:7*(1-o.p),ease:'none',onUpdate:()=>{range.value=o.p*1000;render(o.p)},onComplete:()=>{tw=null;btn.textContent='Odtwórz'}});
+});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();btn.click()}});
+render(RM?1:0);if(RM)range.value=1000;
+</script>
+</body>
+</html>
+<!--
+SPEC
+1. Idea: a technical manual for raising a child together; the court gives the title "Wychowujcie razem." but only steps 1 and 2 are written, steps 3 to 6 are blank ruled lines.
+2. Interaction: chaos→calm slider (stands in for scroll) and Play scrub one paused GSAP timeline; Space toggles Play; page counter "2 z 6" counts up as steps fill.
+3. Chaos state: hook headline "W 77% orzeczeń sąd mówi: wychowujcie razem. Nie mówi tylko, jak.", empty loose pages riffle open beside the manual, blank steps fade.
+4. Calm state: loose pages close, steps 3 to 6 fill in one by one with the feature walkthrough copy (9.6), headline "Przestań pamiętać za dwoje.", a cobalt stamp "Jedno miejsce. Dwie spokojne głowy."
+5. Tech: vanilla JS + GSAP 3 (cdnjs) timeline.progress(p); Newsreader / Geist / Geist Mono from Google Fonts; palette A (paper, ink, cobalt); reduced motion shows the final state.
+-->

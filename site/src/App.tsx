@@ -22,6 +22,9 @@ export default function App() {
         <Sources />
         <Closing />
       </main>
+      <footer className="site-footer">
+        <a href="/hero-lab-2/index.html">Propozycje hero (hero lab) →</a>
+      </footer>
     </>
   );
 }

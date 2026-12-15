@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13. Rentgen głowy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
+<style>
+:root{--bg:#ece6da;--ink:#191816;--acc:#2a3df2;--line:#cfc7b8;--mute:#5d574c;--r:150px;--mx:50%;--my:40%}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 40px}
+.title{font:500 15px Geist,sans-serif;color:var(--mute);margin:0}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:16px 0 4px}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font:500 15px Geist,sans-serif}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--acc);height:44px;margin:0}
+.ctl small{font-size:13px;color:var(--mute);flex-basis:100%}
+.hero{display:grid;grid-template-columns:minmax(280px,5fr) 7fr;gap:clamp(20px,4vw,56px);align-items:center;min-height:min(740px,88vh)}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.copy{position:relative;min-height:280px}
+.copy .st{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
+h1{font:400 clamp(40px,5.4vw,78px)/1.02 Newsreader,serif;letter-spacing:-.02em;margin:0 0 18px}
+h1 em{font-style:italic;color:var(--acc)}
+.sub{font-size:clamp(16px,1.4vw,19px);color:var(--mute);max-width:32ch;margin:0}
+.hint{font-size:13px;color:var(--mute);margin-top:14px}
+/* x-ray stage */
+.xray{position:relative;height:min(660px,80vh);min-height:500px;overflow:hidden;background:#3b3730;cursor:crosshair;touch-action:none}
+.xray img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,30% 25%)}
+.xray .base{filter:grayscale(1) contrast(1.05) brightness(.92)}
+.xray.noimg .base,.xray.noimg .neg{display:none}
+.xray.noimg{background:radial-gradient(ellipse 22% 30% at 46% 36%,#6d675c 0 98%,transparent),#3b3730}
+.lens{position:absolute;inset:0;-webkit-mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0 72%,transparent 100%);mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0 72%,transparent 100%)}
+.lens .neg{filter:grayscale(1) invert(1) contrast(1.2) brightness(.55)}
+.lens .tint{position:absolute;inset:0;background:var(--acc);mix-blend-mode:multiply;opacity:.75}
+.layer{position:absolute;inset:0;will-change:transform,opacity}
+.n{position:absolute;white-space:nowrap;font:400 15px/1.1 Geist,sans-serif;color:#ece6da;border:1px solid rgba(236,230,218,.55);padding:5px 8px;transform:translate(-50%,-50%)}
+.layer.l2 .n{font:italic 400 19px/1.1 Newsreader,serif;border-style:dashed}
+.layer.l3 .n{font-size:13px;opacity:.75;border:0;border-bottom:1px solid rgba(236,230,218,.5)}
+.clear{position:absolute;max-width:290px;transform:translate(-50%,-50%);font:400 22px/1.2 Newsreader,serif;color:#fff;opacity:0}
+.clear small{display:block;font:500 12px Geist,sans-serif;opacity:.8;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="title">13. Rentgen głowy</p>
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Na gotowej stronie ten suwak zastępuje przewijanie. Kursor działa jak latarka. Punkt głowy ustawia się atrybutami data-hx i data-hy na scenie (procenty).</small>
+</div>
+<section class="hero" aria-label="Koncepcja Rentgen głowy">
+  <div class="copy">
+    <div class="st a"><h1>Jedna głowa to za mało na dwa domy.</h1><p class="sub">Cztery kanały, cztery miejsca, trzy przypomnienia, jedna głowa.</p></div>
+    <div class="st b" aria-hidden="true" style="opacity:0"><h1>Przestań pamiętać <em>za dwoje.</em></h1><p class="sub">Pomagamy rodzicom, którzy wychowują dziecko w dwóch domach, przestać pamiętać za dwoje.</p></div>
+  </div>
+  <div class="xray" id="xr" data-hx="44" data-hy="36" role="img" aria-label="Profil Idy. Pod światłem latarki widać, co nosi w głowie: maile ze szkoły, Librusa, przypomnienia, naprawę skrzypiec, rozliczenia.">
+    <img class="base" src="../assets/family-1.jpg" alt="" onerror="this.closest('.xray').classList.add('noimg')">
+    <div class="lens" id="lens">
+      <img class="neg" src="../assets/family-1.jpg" alt="" onerror="this.remove()">
+      <div class="tint"></div>
+      <div class="layer l3" id="l3"></div>
+      <div class="layer l2" id="l2"></div>
+      <div class="layer l1" id="l1"></div>
+      <p class="clear" id="clear"><small>Szansa</small>Tata wie o zmianie w tym samym momencie co Ida. Oboje widzą ją we wspólnym kalendarzu z podziałem opieki.</p>
+    </div>
+  </div>
+</section>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const xr=$('#xr'),lens=$('#lens'),range=$('#p'),btn=$('#play'),clear=$('#clear');
+// fragments from section 9 (Customer Journey): tools, pains, quotes
+const L1=['mail ze szkoły','kalendarz Google','zrzut ekranu','WhatsApp','SMS','Librus','„ok”','telefon'];
+const L2=['wszystko jest w mojej głowie','spojrzał na Librusa?','kto płaci za naprawę?','struna i mostek','bez tytułu przelewu','dziesięć komunikatorów'];
+const L3=['koncert','czwartek','lutnik','wyszukiwarka','wspólny dokument z wydatkami','aplikacja bankowa','dziecko jako pośrednik','przypomnieć','zwrot','podział kosztów','termin','skrzypce'];
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function fill(el,arr,spread){el.innerHTML=arr.map((t,i)=>{const a=i/arr.length*Math.PI*2+rnd(),r=(.25+rnd()*.75)*spread;return `<span class="n" data-x="${Math.cos(a)*r*1.1}" data-y="${Math.sin(a)*r*.9}">${t}</span>`}).join('')}
+fill($('#l1'),L1,190);fill($('#l2'),L2,170);fill($('#l3'),L3,230);
+const layers=[$('#l1'),$('#l2'),$('#l3')];
+let W=0,H=0,hx=0,hy=0;
+function size(){const r=xr.getBoundingClientRect();W=r.width;H=r.height;hx=W*+xr.dataset.hx/100;hy=H*+xr.dataset.hy/100;
+ layers.forEach(l=>[...l.children].forEach(n=>{n.style.left=(hx+ +n.dataset.x)+'px';n.style.top=(hy+ +n.dataset.y)+'px'}));
+ clear.style.left=hx+'px';clear.style.top=hy+'px'}
+// flashlight: pointer, or an automatic sweep while nobody points
+let mx=0,my=0,tx=0,ty=0,pointer=false,P=0,t0=0;
+xr.addEventListener('pointermove',e=>{const r=xr.getBoundingClientRect();tx=e.clientX-r.left;ty=e.clientY-r.top;pointer=true});
+xr.addEventListener('pointerleave',()=>pointer=false);
+function render(time){
+ const c=clamp(P/.5),k=ease(clamp((P-.55)/.3));
+ if(!pointer){const s=time*.6;tx=hx+Math.cos(s)*W*.16*(1-k);ty=hy+Math.sin(s*1.3)*H*.13*(1-k)}
+ if(k>0){tx=lerp(tx,hx,k);ty=lerp(ty,hy,k)}
+ mx+=(tx-mx)*(RM?1:.18);my+=(ty-my)*(RM?1:.18);
+ const R=lerp(lerp(130,175,c),Math.max(W,H)*.32,k);
+ xr.style.setProperty('--mx',mx+'px');xr.style.setProperty('--my',my+'px');xr.style.setProperty('--r',R+'px');
+ // layers: appear with chaos, shift with depth parallax and jitter; calm folds them away
+ layers.forEach((l,i)=>{const show=clamp(c*3-i),d=(i+1)*.05,j=RM?0:Math.sin(time*(3+i)+i)*2.5*c*(1-k);
+  l.style.opacity=show*(1-clamp(k*1.4));
+  l.style.transform=`translate(${(mx-hx)*d*(1-k)+j}px,${(my-hy)*d*(1-k)}px) scale(${1-k*.3*(i+1)/3})`});
+ clear.style.opacity=clamp((k-.55)/.4);
+ $('.lens .tint').style.opacity=.75-.25*k;
+ const s=clamp((P-.86)/.1);$('.st.a').style.opacity=1-s;$('.st.b').style.opacity=s;
+ $('.st.a').setAttribute('aria-hidden',s>.5);$('.st.b').setAttribute('aria-hidden',s<=.5);
+}
+gsap.ticker.add(t=>render(RM?0:t));
+let play=null;
+function setP(v){P=v;range.value=Math.round(v*1000)}
+range.addEventListener('input',()=>{if(play){play.kill();play=null;btn.textContent='Odtwórz'}P=range.value/1000});
+btn.addEventListener('click',()=>{
+ if(play){play.kill();play=null;btn.textContent='Odtwórz';return}
+ const s={p:P>=1?0:P};btn.textContent='Pauza';
+ play=gsap.to(s,{p:1,duration:(1-s.p)*10,ease:'none',onUpdate:()=>setP(s.p),onComplete:()=>{play=null;btn.textContent='Odtwórz'}});
+});
+addEventListener('resize',size);size();mx=hx;my=hy;
+if(RM)setP(1);
+{const h=location.hash.match(/p=([\d.]+)/);if(h)setP(+h[1]);}
+</script>
+</body>
+</html>
+<!--
+SPEC (13. Rentgen głowy)
+Idea: a grayscale profile crop of Ida; the cursor is an x-ray flashlight that reveals what she carries in her head, layers of tools, worries and quote fragments from the Customer Journey.
+Interaction: CSS mask radial-gradient follows the pointer (--mx, --my, --r) with eased lag; with no pointer it sweeps around the head; chaos→calm slider (stand-in for scroll) and Play (~10 s) drive progress P.
+Chaos state: inside the lens the photo turns negative with a cobalt multiply tint; three layers of labels (Geist boxes, Newsreader italic quotes, thin underlined words) appear one by one, jitter and shift with depth parallax.
+Calm state: the lens centres on the head and widens, the three layers fold away and one clear layer remains: the section 9 "Szansa" line about a shared calendar; headline becomes "Przestań pamiętać za dwoje."
+Tech: vanilla JS, GSAP ticker + tween, CSS mask-image radial-gradient with custom properties, Newsreader + Geist, palette A; onerror falls back to a tinted head silhouette block; reduced motion shows the calm state without jitter.
+-->

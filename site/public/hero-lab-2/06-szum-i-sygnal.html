@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero lab 2 · 6. Szum i sygnał</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--bg:#131312;--ink:#ecebe6;--mute:#a29e96;--acc:#2a3df2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:22px 16px 48px}
+.top h1{margin:0;font:500 28px/1.1 Newsreader,Georgia,serif}
+.top p{margin:6px 0 16px;color:var(--mute);font-size:15px;max-width:70ch}
+#stage{position:relative;height:min(78vh,720px);min-height:500px;border-radius:16px;overflow:hidden;background:#ff3b16;color:#121212}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#noise{image-rendering:auto}
+.hl{position:absolute;left:clamp(20px,6%,72px);top:clamp(24px,8%,72px);max-width:min(680px,88%);z-index:2}
+.hl h2{margin:0;font:400 clamp(36px,6vw,80px)/1 Newsreader,Georgia,serif;letter-spacing:-.015em}
+.hl p{margin:16px 0 0;font-size:clamp(15px,1.6vw,19px);max-width:44ch}
+.hl p span{background:#f6f0f8;color:#121212;padding:2px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.7}
+.swap{display:grid}.swap>*{grid-area:1/1}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:16px 0 4px}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font:500 16px Geist,sans-serif}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--acc);height:44px;margin:0}
+.ctl small{font-size:13px;color:var(--mute);flex-basis:100%}
+.pl{margin-top:16px;color:var(--mute);font-size:14px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <h1>6. Szum i sygnał</h1>
+  <p>Cały ekran to ziarnisty szum w kolorach plakatów. Suwak w prawo: szum opada, a z niego wyłania się jedna czysta fala, jak sygnał radia, które w końcu złapało stację.</p>
+</div>
+<div id="stage">
+  <canvas id="noise" aria-hidden="true"></canvas>
+  <canvas id="wave" aria-hidden="true"></canvas>
+  <div class="hl">
+    <div class="swap"><h2 class="a">Jedna głowa to za mało na dwa domy.</h2><h2 class="b" style="opacity:0">Jedno miejsce. Dwie spokojne głowy.</h2></div>
+    <div class="swap"><p class="a"><span>Cztery kanały, cztery miejsca, trzy przypomnienia, jedna głowa.</span></p><p class="b" style="opacity:0"><span>Pomagamy rodzicom, którzy wychowują dziecko w dwóch domach, przestać pamiętać za dwoje.</span></p></div>
+  </div>
+</div>
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Na gotowej stronie ten suwak zastępuje przewijanie: Hero pokazuje chaos, a klamra na końcu prezentacji ten sam motyw w spokoju.</small>
+</div>
+<p class="pl">Test polskich znaków: ą ć ę ł ń ó ś ź ż Ą Ć Ę Ł Ń Ó Ś Ź Ż</p>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage=$('#stage'),cn=$('#noise'),cw=$('#wave'),range=$('#p'),btn=$('#play');
+/* poster accents from BRIEF section 7 */
+const PAL=[[255,59,22],[255,178,94],[255,53,200],[157,179,255]];
+const CALM=[[255,178,94],[157,179,255]];
+let W,H,nw,nh,nctx,img,wctx,dpr;
+function size(){
+ const r=stage.getBoundingClientRect();W=r.width;H=r.height;dpr=devicePixelRatio||1;
+ nw=Math.ceil(W/3);nh=Math.ceil(H/3);cn.width=nw;cn.height=nh;nctx=cn.getContext('2d');img=nctx.createImageData(nw,nh);
+ cw.width=Math.round(W*dpr);cw.height=Math.round(H*dpr);wctx=cw.getContext('2d');wctx.setTransform(dpr,0,0,dpr,0,0);
+}
+let P=0,play=null;
+function noise(t,chaos){
+ const d=img.data;
+ /* two drifting colour centres; chaos adds per-pixel colour jumps between all four accents */
+ const ax=nw*(.3+.1*Math.sin(t*.3)),ay=nh*(.55+.1*Math.cos(t*.4)),bx=nw*(.72+.08*Math.cos(t*.25)),by=nh*(.4+.1*Math.sin(t*.35));
+ const R2=nw*nw*.25;
+ for(let y=0;y<nh;y++)for(let x=0;x<nw;x++){
+  const i=(y*nw+x)*4;
+  const da=((x-ax)**2+(y-ay)**2)/R2,db=((x-bx)**2+(y-by)**2)/R2;
+  const m=clamp(.5+(da-db)*.9);
+  let r=lerp(PAL[0][0],PAL[2][0],m),g=lerp(PAL[0][1],PAL[2][1],m),b=lerp(PAL[0][2],PAL[2][2],m);
+  /* calm ground: apricot to periwinkle, softly */
+  const cr=lerp(CALM[0][0],CALM[1][0],y/nh),cg=lerp(CALM[0][1],CALM[1][1],y/nh),cb=lerp(CALM[0][2],CALM[1][2],y/nh);
+  const calm=1-chaos;r=lerp(r,cr,calm);g=lerp(g,cg,calm);b=lerp(b,cb,calm);
+  if(Math.random()<chaos*.55){const c=PAL[(Math.random()*4)|0];r=c[0];g=c[1];b=c[2]}
+  const gr=(Math.random()-.5)*(40+120*chaos);
+  d[i]=r+gr;d[i+1]=g+gr;d[i+2]=b+gr;d[i+3]=255;
+ }
+ nctx.putImageData(img,0,0);
+}
+function wave(t,sig,chaos){
+ wctx.clearRect(0,0,W,H);
+ if(sig<=0)return;
+ const yc=H*.68,A=H*.09,N=Math.ceil(W/3);
+ wctx.beginPath();
+ for(let k=0;k<=N;k++){
+  const x=W*k/N,u=x/W;
+  const env=Math.sin(Math.PI*u);
+  let y=yc+A*env*Math.sin(u*Math.PI*6-t*1.6);
+  y+=(Math.random()-.5)*H*.25*chaos*(1-sig)+(Math.random()-.5)*14*chaos;
+  k?wctx.lineTo(x,y):wctx.moveTo(x,y);
+ }
+ wctx.strokeStyle=`rgba(18,18,18,${sig})`;wctx.lineWidth=lerp(1,3.2,sig);wctx.lineJoin='round';wctx.stroke();
+}
+let lastN=-1,lastP=-1;
+function render(t){
+ const chaos=1-ease(clamp(P/.7)),sig=ease(clamp((P-.15)/.6));
+ /* grain refreshes at ~15 fps, not every frame: reads as film grain, avoids a full-screen strobe; reduced motion redraws only when progress changes */
+ if(RM?P!==lastP:t-lastN>1/15){noise(RM?0:t,chaos);lastN=t}
+ if(!RM||P!==lastP)wave(RM?0:t,sig,chaos);lastP=P;
+ const sw=clamp((P-.75)/.2);$$('.a').forEach(e=>e.style.opacity=1-sw);$$('.b').forEach(e=>e.style.opacity=sw);
+}
+function toggle(){if(play){play=null;btn.textContent='Odtwórz';return}if(P>=1)P=0,range.value=0;play={h:0};btn.textContent='Pauza'}
+btn.addEventListener('click',toggle);
+range.addEventListener('input',()=>{P=range.value/1000;play=null;btn.textContent='Odtwórz'});
+addEventListener('keydown',e=>{if(e.key===' '&&!e.target.closest('input,button')){e.preventDefault();toggle()}});
+addEventListener('resize',()=>{size();lastP=-1});size();
+/* GSAP drives the frame loop; a plain rAF fallback keeps the demo alive offline */
+const TICK=f=>{if(window.gsap){gsap.ticker.add(f);return}let l=performance.now();const L=n=>{f(n/1000,n-l);l=n;requestAnimationFrame(L)};requestAnimationFrame(L)};
+TICK((t,dms)=>{
+ const dt=Math.min(.033,dms/1000);
+ if(play){if(P<1){P=clamp(P+dt/(RM?.01:7));range.value=P*1000}else if((play.h+=dt)>1.5){play=null;btn.textContent='Odtwórz'}}
+ render(t);
+});
+}
+</script>
+</body>
+</html>
+<!--
+SPEC (English)
+Idea: the hero is pure noise, the static of four channels and too many messages; the closing state is one clean signal, like a radio finally locking onto a station.
+Interaction: slider/Play stands in for scroll; noise intensity falls with progress while a single sine wave fades in, first buried in jitter, then clean and slowly travelling.
+Chaos state: full-bleed grainy field in the BRIEF section 7 poster accents (red-orange #ff3b16, apricot #ffb25e, magenta #ff35c8, periwinkle #9db3ff), per-pixel colour jumps and heavy grain, headline "Jedna głowa to za mało na dwa domy."
+Calm state: soft apricot-to-periwinkle gradient with fine grain, one ink wave across the stage, headline "Jedno miejsce. Dwie spokojne głowy." plus the value line.
+Tech: vanilla JS, low-res (1/3) ImageData canvas upscaled for grain + full-res canvas for the wave, driven by gsap.ticker (GSAP 3 cdnjs), Google Fonts; reduced motion freezes time.
+-->

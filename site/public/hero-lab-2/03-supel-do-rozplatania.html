@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supeł do rozplątania · hero lab 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--paper:#ece6da;--ink:#191816;--acc:#2a3df2;--rule:#cfc7b8;--mute:#6b655b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.stage{position:relative;flex:1;overflow:hidden;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+canvas.drag{cursor:grabbing}
+.copy{position:absolute;left:clamp(20px,5vw,72px);top:clamp(20px,6vh,72px);max-width:min(40%,560px);pointer-events:none;z-index:2}
+.swap{display:grid}.swap>*{grid-area:1/1}
+h1{font:400 clamp(40px,5.2vw,84px)/1.0 Newsreader,Georgia,serif;letter-spacing:-.015em;margin:0;text-wrap:balance}
+.sub{margin:18px 0 0;max-width:34ch;font-size:clamp(16px,1.4vw,19px);color:var(--mute)}
+.prod{margin:14px 0 0;font:italic 400 20px/1.2 Newsreader,serif}
+.hint{position:absolute;right:clamp(20px,5vw,72px);bottom:18px;font-size:13px;color:var(--mute);pointer-events:none;transition:opacity .4s}
+.ctl{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px clamp(20px,4vw,56px) 16px;border-top:1px solid var(--rule)}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);cursor:pointer;font-weight:500}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--acc);height:44px;margin:0}
+.ctl small{font-size:13px;color:var(--mute);flex-basis:100%}
+@media (max-width:760px){.copy{max-width:none;right:20px}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <canvas id="cv" aria-label="Splątany supeł nici. Można go chwycić i pociągnąć; z każdym pociągnięciem rozplątuje się w jedną prostą linię."></canvas>
+  <div class="copy">
+    <div class="swap">
+      <h1 id="h1a">Jedna głowa to za mało na dwa domy.</h1>
+      <h1 id="h1b" style="opacity:0">Jedno miejsce. Dwie spokojne głowy.</h1>
+    </div>
+    <div class="swap">
+      <p class="sub" id="suba">Cztery kanały, cztery miejsca, trzy przypomnienia, jedna głowa.</p>
+      <div id="subb" style="opacity:0"><p class="sub">Pomagamy rodzicom, którzy wychowują dziecko w dwóch domach, przestać pamiętać za dwoje.</p><p class="prod">„NAZWA”</p></div>
+    </div>
+  </div>
+  <p class="hint" id="hint">Chwyć nitkę i pociągnij.</p>
+</main>
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Suwak zastępuje przewijanie. Ciągnięcie nitki też rozplątuje supeł i przesuwa suwak.</small>
+</div>
+<script>
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t;
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),stage=document.getElementById('stage');
+const NP=200;
+let W=0,H=0,DPR=1,seg=1;
+const px=new Float32Array(NP),py=new Float32Array(NP),ox=new Float32Array(NP),oy=new Float32Array(NP);
+const kx=new Float32Array(NP),ky=new Float32Array(NP),lx=new Float32Array(NP),ly=new Float32Array(NP);
+// tangled curve: sum of incommensurate loops -> many crossings
+function rawKnot(t){const a=t*Math.PI*2*3.3;return[Math.sin(a)+.62*Math.sin(a*2.31+1.1)+.34*Math.sin(a*4.07+.4)+.9*(t-.5),Math.cos(a*1.07)+.55*Math.cos(a*2.73+.3)+.3*Math.sin(a*3.91+2)]}
+function build(){
+ const L0=W*.07,L1=W*.93,ly0=H*.7;seg=(L1-L0)/(NP-1);
+ for(let i=0;i<NP;i++){lx[i]=lerp(L0,L1,i/(NP-1));ly[i]=ly0}
+ // scale knot so its arc length equals the straight line length (rope keeps its length)
+ const pts=[];for(let i=0;i<NP;i++)pts.push(rawKnot(i/(NP-1)));
+ let len=0;for(let i=1;i<NP;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+ const s=(L1-L0)/len*.97, kcx=W*(W>760?.64:.5), kcy=H*(W>760?.52:.6);
+ for(let i=0;i<NP;i++){kx[i]=kcx+pts[i][0]*s;ky[i]=kcy+pts[i][1]*s}
+}
+function size(first){
+ DPR=Math.min(2,devicePixelRatio||1);const r=stage.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);build();
+ const e=ease(P);for(let i=0;i<NP;i++){px[i]=ox[i]=lerp(kx[i],lx[i],e);py[i]=oy[i]=lerp(ky[i],ly[i],e)}
+}
+let P=0;
+size();addEventListener('resize',()=>size());
+
+// ---------- grab and pull ----------
+let grab=-1,gx=0,gy=0;
+cv.addEventListener('pointerdown',e=>{
+ const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=28*28;
+ for(let i=0;i<NP;i++){const d=(px[i]-x)**2+(py[i]-y)**2;if(d<bd){bd=d;best=i}}
+ if(best<0)return;grab=best;gx=x;gy=y;cv.setPointerCapture(e.pointerId);cv.classList.add('drag');
+ if(tw){tw.kill();tw=null;btn.textContent='Odtwórz'}
+ document.getElementById('hint').style.opacity=0;
+});
+cv.addEventListener('pointermove',e=>{if(grab<0)return;const r=cv.getBoundingClientRect();gx=e.clientX-r.left;gy=e.clientY-r.top});
+const release=()=>{grab=-1;cv.classList.remove('drag')};
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+
+// ---------- verlet ----------
+function step(dt,t){
+ const e=ease(P);
+ // pulling: tension between the grabbed point and where the rope wants to be advances the untangling
+ if(grab>=0){const tx=lerp(kx[grab],lx[grab],e),ty=lerp(ky[grab],ly[grab],e);const st=Math.hypot(gx-tx,gy-ty);if(st>30&&P<1)set(Math.min(1,P+clamp((st-30)/260)*dt*.22))}
+ const k=grab>=0?.008:.03+.05*e; // softer home force while held, so the pull is felt
+ const wob=RM?0:(1-e)*3;
+ for(let i=0;i<NP;i++){
+  const tx=lerp(kx[i],lx[i],e)+Math.sin(t*.7+i*.09)*wob, ty=lerp(ky[i],ly[i],e)+Math.cos(t*.6+i*.11)*wob;
+  const vx=(px[i]-ox[i])*.9,vy=(py[i]-oy[i])*.9;ox[i]=px[i];oy[i]=py[i];
+  px[i]+=vx+(tx-px[i])*k;py[i]+=vy+(ty-py[i])*k;
+ }
+ for(let it=0;it<10;it++){
+  if(grab>=0){px[grab]=gx;py[grab]=gy}
+  for(let i=1;i<NP;i++){
+   const dx=px[i]-px[i-1],dy=py[i]-py[i-1],d=Math.hypot(dx,dy)||1e-4,f=(d-seg)/d*.5;
+   const a=i-1===grab?0:1,b=i===grab?0:1,s=a+b||1;
+   px[i-1]+=dx*f*a*2/s;py[i-1]+=dy*f*a*2/s;px[i]-=dx*f*b*2/s;py[i]-=dy*f*b*2/s;
+  }
+ }
+}
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));const A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')})`}
+function draw(){
+ cx.clearRect(0,0,W,H);
+ const e=ease(clamp((P-.82)/.16)), col=mix('#191816','#2a3df2',e), lw=lerp(2,3.2,e);
+ cx.lineCap='round';cx.lineJoin='round';
+ // draw in short runs: a paper-coloured halo under each run makes later strands pass "over" earlier ones
+ const RUN=4;
+ for(let i=0;i<NP-1;i+=RUN){
+  const j=Math.min(NP-1,i+RUN);
+  cx.beginPath();cx.moveTo(px[i],py[i]);for(let q=i+1;q<=j;q++)cx.lineTo(px[q],py[q]);
+  cx.strokeStyle='#ece6da';cx.lineWidth=lw+6;cx.stroke();
+  cx.strokeStyle=col;cx.lineWidth=lw;cx.stroke();
+ }
+ cx.fillStyle=col;[0,NP-1].forEach(i=>{cx.beginPath();cx.arc(px[i],py[i],4,0,7);cx.fill()});
+ if(grab>=0){cx.strokeStyle=col;cx.lineWidth=1;cx.beginPath();cx.arc(px[grab],py[grab],10,0,7);cx.stroke()}
+}
+const h1a=document.getElementById('h1a'),h1b=document.getElementById('h1b'),suba=document.getElementById('suba'),subb=document.getElementById('subb');
+function ui(){const sw=ease(clamp((P-.85)/.12));h1a.style.opacity=1-sw;h1b.style.opacity=sw;suba.style.opacity=1-sw;subb.style.opacity=sw}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt,now/1000);draw();ui();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+// ---------- controls ----------
+const range=document.getElementById('p'),btn=document.getElementById('play');let tw=null;
+function set(p){P=p;range.value=p*1000}
+range.addEventListener('input',()=>{if(tw){tw.kill();tw=null;btn.textContent='Odtwórz'}set(range.value/1000)});
+function toggle(){
+ if(tw){tw.kill();tw=null;btn.textContent='Odtwórz';return}
+ if(RM){set(P<.5?1:0);size();return}
+ if(P>=1)set(0);
+ const o={p:P};btn.textContent='Pauza';
+ tw=gsap.to(o,{p:1,duration:7*(1-P),ease:'none',onUpdate:()=>set(o.p),onComplete:()=>{tw=null;btn.textContent='Odtwórz'}});
+}
+btn.addEventListener('click',toggle);
+addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key===' '){e.preventDefault();toggle()}});
+</script>
+</body>
+</html>
+<!--
+SPEC (EN)
+Idea: Ida's week as one thread tied into a knot; the hero shows the tangle, the closing shows the same thread pulled into one straight line (same length, nothing removed, just sorted out).
+Interaction: chaos→calm slider (stand-in for scroll) + Play (GSAP tween, space toggles); the user can grab any point of the thread and pull it (verlet rope on canvas, 200 particles, 10 constraint passes); sustained pulling advances progress and moves the slider.
+Chaos state: P=0 the rope rests on a scaled multi-loop curve with many crossings, breathing slightly; paper-coloured halos under each short run make strands read as passing over and under.
+Calm state: home targets interpolate from the knot to a horizontal line at 70% height, rope straightens, turns cobalt and thickens; headline swaps from „Jedna głowa to za mało na dwa domy.” to „Jedno miejsce. Dwie spokojne głowy.” with the value line and „NAZWA”.
+Tech: vanilla JS canvas (DPR-aware, pointer capture, touch-action none), verlet integration with soft target springs, GSAP 3 from cdnjs for Play, Newsreader + Geist, palette A; reduced motion: no breathing, Play jumps between end states.
+-->

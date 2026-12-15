@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero lab</title>
+<meta name="claude:search" content="Laboratorium czterech interaktywnych koncepcji sekcji Hero dla landing page'a aplikacji dla rodziców wychowujących dziecko w dwóch domach. Suwakiem albo przyciskiem odtwarzania przechodzi się od chaosu do spokoju: splątane nitki, przełącznik aplikacji w telefonie, kinetyczna lista zadań i dwa ziarniste gradienty. Każda koncepcja ma opis, referencje i przycisk kopiowania specyfikacji dla Claude Code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ed,#131312);--ink:light-dark(#1a1917,#ecebe6);--mute:light-dark(#67635c,#a29e96);--line:light-dark(#dcd8d0,#2d2c29);--card:light-dark(#fff,#1c1c1a);--acc:#2a3df2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:22px 16px 10px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+header h1{font:500 30px/1.05 Newsreader,Georgia,serif;margin:0}
+header p{margin:6px 0 0;color:var(--mute);font-size:15px;max-width:60ch}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer;font-size:15px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header>
+  <div>
+    <h1>Hero lab</h1>
+    <p>Cztery koncepcje Hero zbudowane z tablicy „Mięso na LP”. Przesuń suwak albo naciśnij spację: od chaosu do spokoju. Klawisze 1 do 4 przełączają koncepcje.</p>
+  </div>
+  <nav id="nav" aria-label="Koncepcje"></nav>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:6px 16px 48px}
+#stage{position:relative;height:min(78vh,720px);min-height:500px;border-radius:16px;overflow:hidden;isolation:isolate}
+.cc{position:absolute;inset:0;display:none;overflow:hidden}
+.cc.on{display:block}
+.hl{position:absolute;left:clamp(20px,5%,64px);top:clamp(20px,6%,56px);max-width:min(640px,88%);z-index:6}
+.hl h2{margin:0;font:400 clamp(32px,5vw,60px)/1.03 Newsreader,Georgia,serif;letter-spacing:-.012em}
+.hl p{margin:14px 0 0;font-size:clamp(15px,1.6vw,18px);line-height:1.45;max-width:46ch;opacity:.78}
+.swap{display:grid}
+.swap>*{grid-area:1/1}
+</style>
+<main>
+<div id="stage">
+
+<style>
+#c1{background:#ece6da;color:#191816}
+#c1 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+</style>
+<section class="cc" id="c1" aria-label="Koncepcja Nitki">
+  <canvas aria-hidden="true"></canvas>
+  <div class="hl">
+    <div class="swap"><h2 class="a">Jedna głowa to za mało na dwa domy.</h2><h2 class="b">Jedno miejsce. Dwie spokojne głowy.</h2></div>
+    <p>Cztery kanały, cztery miejsca, trzy przypomnienia o jednym koncercie. Wszystko trzyma jedna osoba.</p>
+  </div>
+</section>
+
+<style>
+#c2{background:#191816;color:#efece6}
+#c2 .hl p b{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+#c2 .deck{position:absolute;left:0;right:0;bottom:clamp(14px,5%,40px);top:max(40%,230px);z-index:1}
+#c2 .app{position:absolute;left:0;top:0;border-radius:22px;background:#f4f1ec;color:#1a1917;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);will-change:transform,opacity;display:flex;flex-direction:column;transform-origin:50% 100%;opacity:0}
+#c2 .app header{display:flex;align-items:center;gap:8px;padding:12px 14px;font:600 13px/1.2 Geist,sans-serif;color:#fff;flex:none}
+#c2 .app header i{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.22);font:600 11px/22px Geist,sans-serif;text-align:center;font-style:normal;flex:none}
+#c2 .app .b{padding:12px;display:grid;gap:8px;align-content:start;font-size:14px;line-height:1.35}
+#c2 .app .bub{background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:grid;gap:2px}
+#c2 .app .bub small{color:#7a756c;font-size:11px}
+#c2 .app .bub em{font-style:normal;color:#2a3df2;font-weight:600}
+</style>
+<section class="cc" id="c2" aria-label="Koncepcja Aplikacje">
+  <div class="hl">
+    <div class="swap"><h2 class="a">Ile aplikacji trzeba otworzyć, żeby ustalić jeden koncert?</h2><h2 class="b">Wszystkie zamknięte. Została jedna aplikacja, wspólna dla dwojga.</h2></div>
+    <p>Otwarte aplikacje: <b class="n">1</b> · przełączenia: <b class="s">0</b></p>
+  </div>
+  <div class="deck" aria-hidden="true"></div>
+</section>
+
+<style>
+#c3{background:#d9a3e4;color:#121212}
+#c3 .pin{position:absolute;left:clamp(20px,5%,64px);top:50%;transform:translateY(-50%);font:900 clamp(44px,7.4vw,112px)/.86 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;margin:0;z-index:2}
+#c3 .col{position:absolute;left:44%;right:0;top:0;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent)}
+#c3 ul{list-style:none;margin:0;padding:0;white-space:nowrap;font:900 clamp(40px,6vw,100px)/.92 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;will-change:transform}
+#c3 svg{position:absolute;left:40%;top:10%;width:58%;height:80%;z-index:3;pointer-events:none}
+@media(max-width:640px){#c3 .pin{top:20px;transform:none;font-size:44px}#c3 .col{left:20px;top:130px}#c3 svg{left:4%;width:92%;top:24%;height:66%}}
+#c3 path{fill:none;stroke:#1f2bff;stroke-width:58;stroke-linecap:round;stroke-linejoin:round}
+#c3 .end{position:absolute;left:clamp(20px,5%,64px);right:clamp(20px,5%,64px);bottom:clamp(20px,6%,48px);z-index:4;opacity:0;font:400 clamp(30px,4.4vw,54px)/1.04 Newsreader,Georgia,serif;letter-spacing:-.01em;background:#121212;color:#f6f0f8;padding:18px 24px;border-radius:12px;width:fit-content;max-width:100%}
+</style>
+<section class="cc" id="c3" aria-label="Koncepcja Lista Idy">
+  <p class="pin">Ida<br>pamięta</p>
+  <div class="col" aria-hidden="true"><ul></ul></div>
+  <svg viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+  <p class="end">Przestań pamiętać za dwoje.</p>
+</section>
+
+<style>
+#c4{background:#ebe8e2;color:#191816}
+#c4 .blob{position:absolute;aspect-ratio:1;border-radius:50%;filter:blur(10px);mix-blend-mode:multiply;transform:translate(-50%,-50%);z-index:1}
+#c4 .ba{background:radial-gradient(circle at 46% 44%,#ff3b16 0,#ff7a1a 30%,#ffb25e 52%,rgba(255,190,110,0) 70%)}
+#c4 .bb{background:radial-gradient(circle at 50% 38%,#ff35c8 0,#ff5236 34%,#9db3ff 56%,rgba(157,179,255,0) 72%)}
+#c4 .grain{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.32;mix-blend-mode:multiply;filter:grayscale(1) contrast(170%);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#c4 .lbl{position:absolute;z-index:4;font-size:14px;font-weight:500;transform:translate(-50%,0);white-space:nowrap}
+#c4 .mid{font:italic 400 clamp(20px,2.4vw,28px)/1.1 Newsreader,Georgia,serif;transform:translate(-50%,-50%);opacity:0}
+#c4 .msg{position:absolute;left:0;top:0;padding:6px 12px;border-radius:999px;background:#fff;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.1);z-index:4;will-change:transform,opacity;opacity:0}
+#c4 .msg.ok{background:#191816;color:#fff;font-weight:600}
+#c4 .tally{position:absolute;right:clamp(20px,5%,64px);bottom:clamp(18px,5%,40px);z-index:6;font-size:14px;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.7);padding:8px 14px;border-radius:999px}
+</style>
+<section class="cc" id="c4" aria-label="Koncepcja Dwa domy">
+  <div class="blob ba"></div><div class="blob bb"></div>
+  <span class="lbl la">dom Idy</span><span class="lbl lb">dom taty</span><span class="lbl mid">jedno wspólne miejsce</span>
+  <div class="msgs" aria-hidden="true"></div>
+  <div class="hl">
+    <div class="swap"><h2 class="a">Jedna osoba pamięta za dwoje.</h2><h2 class="b">Lżejsza głowa, dwa spokojniejsze domy.</h2></div>
+    <p>Myśleliśmy, że projektujemy dla rodziców, którzy się kłócą. Wywiady pokazały, że częściej jedna osoba pamięta za dwoje.</p>
+  </div>
+  <p class="tally">Ida wysłała: <b class="s">0</b> · tata odpisał „ok”: <b class="o">0</b></p>
+  <div class="grain"></div>
+</section>
+
+</div>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:16px 0 4px}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font-weight:500}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--acc);height:44px;margin:0}
+.ctl small{font-size:13px;color:var(--mute);flex-basis:100%}
+</style>
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Na gotowej stronie ten suwak zastępuje przewijanie: Hero pokazuje chaos, a klamra na końcu prezentacji ten sam motyw w spokoju.</small>
+</div>
+
+<style>
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 32px;margin-top:22px;border-top:1px solid var(--line);padding-top:22px}
+.notes h3{margin:0 0 6px;font:600 15px/1.3 Geist,sans-serif}
+.notes p{margin:0;font-size:15px}
+.notes ul{margin:0;padding-left:18px;font-size:15px}
+.notes li{margin:0 0 4px}
+.notes a{color:var(--acc)}
+.spec{grid-column:1/-1;display:grid;gap:10px}
+.spec pre{margin:0;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto}
+.spec button{justify-self:start;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+</style>
+<section class="notes" id="notes" aria-live="polite"></section>
+</main>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const swap=(el,s)=>{$('.a',el).style.opacity=clamp(1-s*2);$('.b',el).style.opacity=clamp(s*2-1);$('.a',el).setAttribute('aria-hidden',s>.5);$('.b',el).setAttribute('aria-hidden',s<=.5)};
+
+/* ---------- 1. Nitki ---------- */
+const c1={id:'nitki',name:'Nitki',el:$('#c1'),cv:$('#c1 canvas'),mx:-999,my:-999,
+ labels:['SMS','WhatsApp','e-mail','Librus','Excel z wydatkami','kalendarz Google','telefon','„zapytaj tatę”'],
+ size(){const r=this.cv.getBoundingClientRect(),d=window.devicePixelRatio||1;this.W=r.width;this.H=r.height;this.cv.width=Math.round(r.width*d);this.cv.height=Math.round(r.height*d);this.ctx=this.cv.getContext('2d');this.ctx.setTransform(d,0,0,d,0,0)},
+ enter(){this.size()},
+ frame(t,p){
+  const ctx=this.ctx,W=this.W,H=this.H;if(!ctx||!W)return;
+  ctx.clearRect(0,0,W,H);
+  const n=this.labels.length,pe=ease(clamp(p/.66)),pb=ease(clamp((p-.72)/.2)),narrow=W<640;
+  const top=H*(narrow?.5:.44),bot=H*.93,gap=(bot-top)/n,yc=(top+bot)/2;
+  ctx.font='500 13px Geist, system-ui, sans-serif';ctx.textBaseline='middle';
+  const lw=Math.max(...this.labels.map(l=>ctx.measureText(l).width));
+  const pad=Math.max(18,W*.05),x0=pad+lw+16,xs=x0+(W-x0)*.28,xe=x0+(W-x0)*.7;
+  const N=Math.max(60,Math.round((W-x0)/7)),tt=RM?0:t;
+  for(let i=0;i<n;i++){
+   const base=top+(i+.5)*gap,f1=.0055+i*.0009,f2=.012-i*.0006,ph=i*1.7;
+   let y0=base;ctx.beginPath();
+   for(let k=0;k<=N;k++){
+    const x=x0+(W-x0)*k/N;
+    const amp=gap*2.4*(1-pe)*Math.min(1,(x-x0)/170);
+    const yn=base+amp*(Math.sin(x*f1+tt*(.5+i*.07)+ph)*.6+Math.sin(x*f2-tt*(.8-i*.05)+ph*1.3)*.4);
+    const yo=lerp(base,yc,ease(clamp((x-xs)/(xe-xs))));
+    let y=lerp(yn,yo,pe);
+    const dy=y-this.my,d=Math.hypot(x-this.mx,dy);
+    if(d<150)y+=(dy<0?-1:1)*(150-d)*.4*(1-pe);
+    if(k===0){ctx.moveTo(x,y);y0=y}else ctx.lineTo(x,y);
+   }
+   ctx.strokeStyle='rgba(25,24,22,.86)';ctx.lineWidth=1.4;ctx.stroke();
+   ctx.fillStyle='rgba(25,24,22,.82)';ctx.fillText(this.labels[i],pad,y0);
+  }
+  if(pb>0){
+   const xb=lerp(xe,W-pad*.6,pb);
+   ctx.lineCap='round';ctx.beginPath();ctx.moveTo(xe,yc);ctx.lineTo(xb,yc);ctx.strokeStyle='#2a3df2';ctx.lineWidth=2+5*pb;ctx.stroke();ctx.lineCap='butt';
+   ctx.beginPath();ctx.arc(xe,yc,2+5*pb,0,Math.PI*2);ctx.fillStyle='#2a3df2';ctx.fill();
+   const la=clamp((pb-.8)/.2);
+   if(la>0){const s='jedno wspólne miejsce';ctx.font='500 15px Geist, system-ui, sans-serif';ctx.textBaseline='bottom';ctx.fillStyle=`rgba(42,61,242,${la})`;ctx.fillText(s,W-pad-ctx.measureText(s).width,yc-14)}
+  }
+  swap(this.el,clamp((p-.86)/.12));
+ }};
+c1.el.addEventListener('pointermove',e=>{const r=c1.cv.getBoundingClientRect();c1.mx=e.clientX-r.left;c1.my=e.clientY-r.top});
+c1.el.addEventListener('pointerleave',()=>{c1.mx=c1.my=-999});
+
+/* ---------- 2. Aplikacje ---------- */
+const APPS=[
+ ['Gmail','G','#c0392b',[['Szkoła muzyczna','Zmiana terminów koncertów klas II i IV.']]],
+ ['Kalendarz','K','#2a6fdb',[['Czwartek','Koncert Zosi'],['Kolejny tydzień','Koncert Aliny']]],
+ ['WhatsApp','W','#1f9d55',[['Ida','Zawieziesz młodszą? Wiem, że to nie twój tydzień.'],['Tata','ok']]],
+ ['Librus','L','#6b4bd8',[['Wiadomość','Zmiana terminu koncertu']]],
+ ['SMS','S','#555',[['Do taty','Spójrz na Librusa, proszę.']]],
+ ['Szukaj','G','#777',[['Wyszukiwanie','lutnik Gdynia']]],
+ ['Telefon','T','#0f7b8a',[['Pracownia lutnicza','Wycena: mostek i struna']]],
+ ['Mapy','M','#2f8f4e',[['Trasa','Pracownia blisko pracy taty']]],
+ ['Zdjęcia','Z','#b8860b',[['Dziś','Zdjęcia z koncertu do wysłania']]],
+ ['Messenger','M','#7b3fe4',[['Grupa klasowa','Nowe wiadomości']]],
+ ['Word','D','#2b579a',[['wydatki_dzieci.docx','Płacimy po połowie.']]],
+ ['Excel','X','#217346',[['Rozliczenie maj','Naprawa skrzypiec: do podziału']]],
+ ['Bank','B','#333',[['Przelew przychodzący','Bez tytułu']]],
+ ['Przypomnienia','R','#a0522d',[['Dziś','Przypomnieć tacie o koncercie']]]
+];
+const card=(name,l,c,rows,extra='')=>`<div class="app${extra}"><header style="background:${c}"><i>${l}</i>${name}</header><div class="b">${rows.map(([a,b])=>`<div class="bub"><small>${a}</small>${b}</div>`).join('')}</div></div>`;
+const c2={id:'aplikacje',name:'Aplikacje',el:$('#c2'),cur:0,tgt:0,acc:0,sw:0,open:0,
+ init(){
+  const d=$('.deck',this.el);
+  d.innerHTML=APPS.map(a=>card(...a)).join('')+card('Wasza aplikacja','·','#2a3df2',[
+   ['Koncert Zosi','<em>Tata potwierdził:</em> odbiera młodszą przed koncertem.'],
+   ['Zadanie','Zawieźć skrzypce do lutnika. Odpowiada: tata. Termin: czwartek.'],
+   ['Wydatek','Naprawa skrzypiec, po połowie. <em>Zaakceptowane.</em>']],' one');
+  this.cards=[...d.children];this.one=this.cards.pop();this.deck=d;
+ },
+ enter(){this.cur=0;this.tgt=0;this.acc=0;this.sw=0;this.open=0},
+ frame(t,p,dt){
+  const DW=this.deck.clientWidth,DH=this.deck.clientHeight,h=Math.min(DH,470),w=h*.52,cx=DW/2-w/2;
+  const n=p<.62?Math.max(1,Math.round(lerp(1,APPS.length,ease(clamp(p/.6))))):APPS.length;
+  if(n>this.open){this.sw+=n-this.open;this.open=n;this.tgt=n-1;this.acc=0}
+  else if(n<this.open){this.open=n;this.tgt=Math.min(this.tgt,n-1)}
+  if(!RM&&p>.04&&p<.62&&this.open>1){this.acc+=dt;if(this.acc>lerp(1.1,.28,clamp(p/.6))){this.acc=0;let k;do{k=Math.floor(Math.random()*this.open)}while(k===this.tgt);this.tgt=k;this.sw++}}
+  this.cur+=(this.tgt-this.cur)*Math.min(1,dt*(RM?60:9));
+  const col=ease(clamp((p-.64)/.22));
+  this.cards.forEach((el,i)=>{
+   el.style.width=w+'px';el.style.height=h+'px';
+   if(i>=this.open){el.style.opacity=0;el.style.transform=`translate(${cx}px,${h*.2}px) scale(.6)`;return}
+   const r=i-this.cur,ar=Math.abs(r);
+   const x=lerp(cx+r*w*.62,cx,col),y=lerp(Math.min(ar,4)*h*.025,0,col),sc=lerp(1-Math.min(ar,4)*.07,.88,col);
+   el.style.transform=`translate(${x}px,${y}px) scale(${sc})`;
+   el.style.opacity=(1-Math.min(ar,5)*.15)*(1-col);
+   el.style.zIndex=100-Math.round(ar*10);
+   el.style.filter=ar>.5?`brightness(${1-Math.min(ar,3)*.12})`:'none';
+  });
+  const f=ease(clamp((p-.84)/.12));
+  this.one.style.width=w+'px';this.one.style.height=h+'px';
+  this.one.style.transform=`translate(${cx}px,0) scale(${lerp(.9,1.03,f)})`;this.one.style.opacity=f;this.one.style.zIndex=200;
+  $('.n',this.el).textContent=p>=.9?1:this.open;$('.s',this.el).textContent=this.sw;
+  swap(this.el,clamp((p-.78)/.18));
+ }};
+
+/* ---------- 3. Lista Idy ---------- */
+const ITEMS=['Koncert','Mostek','Struna','Lutnik','Wycena','Librus','Screen z Librusa','Mail ze szkoły','Przelew 200 zł','Tytuł przelewu','Kto odbiera?','Ortodonta','Zdjęcia','Rozliczenie maj','Czwartek'];
+const c3={id:'lista',name:'Lista Idy',el:$('#c3'),off:0,
+ init(){
+  const ul=$('ul',this.el);ul.innerHTML=ITEMS.concat(ITEMS).map(s=>`<li>${s}</li>`).join('');this.ul=ul;
+  let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const pts=[];for(let i=0;i<11;i++)pts.push([Math.round(i%2?920+r()*50:60+r()*60),Math.round(50+i*50+(r()-.5)*24)]);
+  let d=`M${pts[0]}`;for(let i=1;i<pts.length-1;i++){const m=[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2];d+=` Q${pts[i]} ${m}`}d+=` L${pts[pts.length-1]}`;
+  this.path=$('path',this.el);this.path.setAttribute('d',d);
+ },
+ frame(t,p,dt){
+  const sp=RM?0:p<.6?lerp(40,280,ease(p/.6)):lerp(280,0,ease(clamp((p-.6)/.14)));
+  const half=this.ul.scrollHeight/2||1;this.off=(this.off+sp*dt)%half;
+  this.ul.style.transform=`translateY(${-this.off}px)`;
+  this.path.style.strokeDashoffset=1-ease(clamp((p-.62)/.22));
+  const e=clamp((p-.84)/.12);const end=$('.end',this.el);end.style.opacity=e;end.style.transform=`translateY(${(1-e)*16}px)`;
+ }};
+
+/* ---------- 4. Dwa domy ---------- */
+const SEQ=[['Koncert przesunięty na czwartek',0],['Zawieziesz młodszą?',0],['ok',1],['Sprawdź Librusa',0],['Przypominam o koncercie',0],['Kto odbiera skrzypce?',0],['ok',1],['Wycena: mostek i struna',0],['Przelew za naprawę?',0],['ok',1]];
+const TH=SEQ.map((_,i)=>.04+i*.56/(SEQ.length-1));
+const c4={id:'domy',name:'Dwa domy',el:$('#c4'),k:0,live:[],pool:[],
+ init(){this.A=$('.ba',this.el);this.B=$('.bb',this.el);this.box=$('.msgs',this.el)},
+ enter(){this.k=0;this.live.forEach(m=>{m.el.style.opacity=0;this.pool.push(m.el)});this.live=[]},
+ spawn(i,t,a,b,H){
+  const [txt,ok]=SEQ[i];
+  const el=this.pool.pop()||this.box.appendChild(document.createElement('span'));
+  el.className='msg'+(ok?' ok':'');el.textContent=txt;
+  const from=ok?b:a,to=ok?a:b;
+  this.live.push({el,t0:t,dur:ok?1.7:2.2,from,to,cy:Math.min(from[1],to[1])-H*(.24+(i%3)*.05)});
+ },
+ frame(t,p,dt){
+  const W=this.el.clientWidth,H=this.el.clientHeight,pe=ease(p);
+  const size=Math.min(W*.42,H*.68,500),cy=H*(W<640?.66:.6),gx=lerp(.25,.055,pe)*W;
+  const a=[W/2-gx,cy],b=[W/2+gx,cy];
+  for(const [el,c] of [[this.A,a],[this.B,b]]){el.style.width=size+'px';el.style.left=c[0]+'px';el.style.top=c[1]+'px'}
+  const la=$('.la',this.el),lb=$('.lb',this.el),mid=$('.mid',this.el),lo=1-clamp((pe-.55)/.2);
+  la.style.left=a[0]+'px';lb.style.left=b[0]+'px';la.style.top=lb.style.top=(cy+size*.36)+'px';la.style.opacity=lb.style.opacity=lo;
+  mid.style.left=W/2+'px';mid.style.top=cy+'px';mid.style.opacity=clamp((pe-.75)/.2);
+  const fired=TH.filter(x=>p>=x).length;
+  if(fired>this.k){if(!RM)for(let i=this.k;i<fired;i++)this.spawn(i,t,a,b,H)}
+  this.k=fired;
+  this.live=this.live.filter(m=>{
+   const u=(t-m.t0)/m.dur;
+   if(u>=1){m.el.style.opacity=0;this.pool.push(m.el);return false}
+   const v=1-u,x=v*v*m.from[0]+2*v*u*W/2+u*u*m.to[0],y=v*v*m.from[1]+2*v*u*m.cy+u*u*m.to[1];
+   m.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;
+   m.el.style.opacity=(u<.1?u/.1:u>.85?(1-u)/.15:1)*(1-clamp((pe-.6)/.2));
+   return true});
+  const done=SEQ.slice(0,fired);$('.s',this.el).textContent=done.filter(m=>!m[1]).length;$('.o',this.el).textContent=done.filter(m=>m[1]).length;
+  swap(this.el,clamp((p-.6)/.25));
+ }};
+
+/* ---------- opisy ---------- */
+const NOTES={
+ nitki:{how:'W Hero osiem nitek z nazwami kanałów plącze się i reaguje na kursor. W klamrze te same nitki prostują się i zbiegają w jeden punkt, a dopiero kiedy całkiem się uspokoją, z tego punktu rysuje się jedna niebieska linia. Ta linia może dalej prowadzić przez Customer Journey jako struna, która pęka w etapie 4.',
+  why:'Najspójniejsza z całą stroną: jeden motyw wizualny od Hero przez CJM do klamry. Spokojna, redakcyjna, bez infantylnych ikon.',
+  refs:[['Grafika „The solution” z sekcji inspiracji: wiele linii zbiega się w jedną',null],['Ilustracje z liniami z sekcji inspiracji: dolina i warstwy',null],['Interaktywna lina w fizyce Verlet (CodePen)','https://codepen.io/guerrillacontra/pen/XPZeww'],['Animowanie ścieżek SVG przy przewijaniu (Codrops)','https://tympanus.net/codrops/2022/06/08/how-to-animate-svg-shapes-on-scroll/']],
+  spec:`HERO CONCEPT "Threads" (Nitki). Full-viewport canvas on warm paper (#ece6da), ink lines (#191816), one cobalt accent (#2a3df2). Eight thin lines, each labelled at its left end with a channel name in Polish: SMS, WhatsApp, e-mail, Librus, Excel z wydatkami, kalendarz Google, telefon, „zapytaj tatę”. State 0 (hero): lines are tangled, drift slowly with layered sine noise and get pushed away by the cursor. State 1 (closing section), in two clearly separate phases: first the same lines straighten and converge into one point at ~70% width until all motion has stopped; only then, after a short pause, a single thicker cobalt line draws itself from that point to the right edge (stroke growing left to right), and the label "jedno wspólne miejsce" fades in at the end. The blue line must never appear while the black lines are still moving. Progress is driven by scroll (GSAP ScrollTrigger, scrub). Headline crossfades from "Jedna głowa to za mało na dwa domy." to "Jedno miejsce. Dwie spokojne głowy." Reuse the single line as the "string" in the Customer Journey section. Respect prefers-reduced-motion (static state, no drift).`},
+ aplikacje:{how:'Na telefonowym przełączniku aplikacji otwierają się kolejne aplikacje Idy: Gmail, Kalendarz, WhatsApp, Librus, SMS, telefon do lutnika, Excel z rozliczeniem, bank. Widok coraz szybciej przeskakuje między nimi, a licznik w nagłówku liczy otwarte aplikacje i przełączenia. W klamrze cały stos zsuwa się do środka i zostaje jedna aplikacja ze spokojnymi ustaleniami.',
+  why:'Pokazuje to, co Ida naprawdę robi na telefonie: skacze między aplikacjami, żeby ustalić jeden koncert. Aplikacja jest mobilna, więc metafora od razu prowadzi do produktu. Hook „zakładki” z tablicy zostaje, tylko zamiast kart przeglądarki są aplikacje.',
+  refs:[['Hook „zakładki” i karteczka „za dużo zakładek w głowie” z tablicy',null],['Stos powiadomień w stylu iOS: karty ze skalą i przezroczystością (Motion)','https://motion.dev/examples/js-notifications-stack'],['bychudy: strona udająca pulpit, elementy wokół portretu (Supahero)','https://supahero.io/hero/bychudy']],
+  spec:`HERO CONCEPT "Apps" (Aplikacje). Dark stage (#191816). In the lower half, a phone-style app switcher: tall app cards (about 9:17.5, 22px radius) in a horizontal, overlapping deck; the active card is centred, full size and bright, neighbours are offset by ~62% of a card width, slightly smaller, dimmer and lower. Each card has a coloured header with an invented letter tile and the app name, and one or two message bubbles with Ida's real content in Polish (Gmail: "Zmiana terminów koncertów klas II i IV."; WhatsApp: "Zawieziesz młodszą? Wiem, że to nie twój tydzień." and "ok"; Librus; SMS "Spójrz na Librusa, proszę."; Telefon "Pracownia lutnicza: wycena"; Excel "Rozliczenie maj"; Bank "Przelew przychodzący: bez tytułu"). As the user scrolls, apps open one by one (up to 14) and the active card jumps between open apps faster and faster. Headline: "Ile aplikacji trzeba otworzyć, żeby ustalić jeden koncert?" with a live line "Otwarte aplikacje: 9 · przełączenia: 41". Closing state: the whole deck slides to the centre and fades, one card "<PRODUCT_NAME>" scales in with three calm rows (confirmed pickup, assigned task, accepted expense). Headline: "Wszystkie zamknięte. Została jedna aplikacja, wspólna dla dwojga." Use invented letter tiles, never real brand logos.`},
+ lista:{how:'Po lewej stoi „Ida pamięta”, po prawej przewija się nieskończona lista spraw wielkim, wąskim krojem, coraz szybciej. Potem niebieski marker przekreśla całą listę, a na dole pojawia się zdanie „Przestań pamiętać za dwoje”.',
+  why:'Najodważniejsza typograficznie i najlepiej czytelna z końca sali. Pokazuje skalę obciążenia bez jednej ilustracji. Dobrze nadaje się na otwarcie wypowiadane na głos.',
+  refs:[['Wideo „Things we do” z sekcji inspiracji (Pinterest, oznaczone serduszkami)',null],['Wideo „Basic Motion Series” z przekreśleniem markerem',null],['Plakat „Make it simple” z sekcji ilustracji',null],['Agence Foudre: kontrastowa typografia i kolor (Refero)','https://styles.refero.design/style/c1534c74-f7b8-44de-a913-586d0f78fb08'],['Kinetyczna typografia przy przewijaniu w GSAP (Codrops)','https://tympanus.net/codrops/2026/11/10/kinetic-typography-gsap/']],
+  spec:`HERO CONCEPT "Ida's list" (Lista Idy). Full-bleed lilac field (#d9a3e4), black text (#121212). Left, pinned: "IDA / PAMIĘTA" in a heavy condensed display face (e.g. Big Shoulders Display 900, uppercase). Right column: an endless vertical marquee of Ida's to-dos in the same face, huge (up to ~110px): KONCERT, MOSTEK, STRUNA, LUTNIK, WYCENA, LIBRUS, SCREEN Z LIBRUSA, MAIL ZE SZKOŁY, PRZELEW 200 ZŁ, TYTUŁ PRZELEWU, KTO ODBIERA?, ORTODONTA, ZDJĘCIA, ROZLICZENIE MAJ, CZWARTEK (every word comes from our interviews and Customer Journey; do not add invented ones). Top and bottom edges fade with a mask. As the user scrolls the list accelerates, then a thick hand-drawn blue marker scribble (#1f2bff, SVG path drawn with stroke-dashoffset / GSAP DrawSVG) crosses the whole list out and the list stops. A dark pill appears with the line "Przestań pamiętać za dwoje." Check that every Polish diacritic renders in the display font.`},
+ domy:{how:'Dwa ziarniste gradienty to dwa domy. Od Idy leci do taty siedem wiadomości, a wraca tylko trzy razy krótkie „ok”. Licznik w rogu kończy na 7 do 3. W klamrze gradienty nachodzą na siebie i powstaje wspólne miejsce pośrodku.',
+  why:'Najbardziej emocjonalna i najbliższa waszym plakatom z gradientami. Pokazuje asymetrię „jedna osoba pamięta za dwoje” i hook „ok” bez słowa o konflikcie.',
+  refs:[['Plakaty z gradientami z sekcji „kolorki + gradienty”',null],['Hook „ok” z luźnych inspiracji',null],['Ziarniste gradienty: technika SVG i CSS (CSS-Tricks)','https://css-tricks.com/grainy-gradients/'],['Generator ziarnistych gradientów gggrain (fffuel)','https://fffuel.co/gggrain/']],
+  spec:`HERO CONCEPT "Two homes" (Dwa domy). Warm light-grey ground (#ebe8e2) with a fine grain overlay (SVG feTurbulence, multiply). Two large, soft, grainy radial-gradient orbs: left warm (red-orange to apricot) labelled "dom Idy", right (magenta to coral to periwinkle) labelled "dom taty". Exactly ten message events, tied to scroll progress (not to a timer): seven white pills fly along an arc from left to right ("Koncert przesunięty na czwartek", "Zawieziesz młodszą?", "Sprawdź Librusa", "Przypominam o koncercie", "Kto odbiera skrzypce?", "Wycena: mostek i struna", "Przelew za naprawę?"), and exactly three black "ok" pills fly back, after the 2nd, 5th and 7th message. A counter pill ends at "Ida wysłała: 7 · tata odpisał „ok”: 3". Keep it sparse: never more than three or four pills in the air. Headline: "Jedna osoba pamięta za dwoje." Closing state: messages stop, orbs drift together and overlap (multiply blend) and an italic serif label "jedno wspólne miejsce" appears where they meet; headline becomes "Lżejsza głowa, dwa spokojniejsze domy."`}
+};
+
+/* ---------- sterowanie ---------- */
+const C=[c1,c2,c3,c4];C.forEach(c=>c.init&&c.init());
+let cur=0,P=0,play=null,last=performance.now();
+const range=$('#p'),btn=$('#play'),nav=$('#nav'),notes=$('#notes');
+nav.innerHTML=C.map((c,i)=>`<button type="button" data-i="${i}">${i+1}. ${c.name}</button>`).join('');
+function show(i){
+ cur=i;C.forEach((c,j)=>c.el.classList.toggle('on',j===i));
+ nav.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ P=0;range.value=0;play=null;btn.textContent='Odtwórz';
+ C[i].enter&&C[i].enter();
+ const n=NOTES[C[i].id];
+ notes.innerHTML=`<div><h3>Jak działa na stronie</h3><p>${n.how}</p></div><div><h3>Dlaczego pasuje</h3><p>${n.why}</p></div><div><h3>Referencje</h3><ul>${n.refs.map(([t,u])=>`<li>${u?`<a href="${u}" target="_blank" rel="noopener">${t}</a>`:t}</li>`).join('')}</ul></div><div class="spec"><h3>Specyfikacja dla Claude Code</h3><pre>${n.spec.replace(/</g,'&lt;')}</pre><button type="button" id="cp">Kopiuj specyfikację</button></div>`;
+ $('#cp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(n.spec);e.target.textContent='Skopiowane'}catch(_){e.target.textContent='Zaznacz tekst powyżej i skopiuj'}});
+ try{history.replaceState(null,'','#'+C[i].id)}catch(_){}
+}
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+range.addEventListener('input',()=>{P=range.value/1000;play=null;btn.textContent='Odtwórz'});
+function toggle(){if(play){play=null;btn.textContent='Odtwórz';return}if(P>=1)P=0;play={hold:0};btn.textContent='Pauza'}
+btn.addEventListener('click',toggle);
+addEventListener('keydown',e=>{
+ if(e.target.closest('input,textarea'))return;
+ if(e.key===' '){e.preventDefault();toggle()}
+ else if(/^[1-4]$/.test(e.key))show(+e.key-1);
+ else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){P=clamp(P+(e.key==='ArrowRight'?.05:-.05));range.value=P*1000}
+});
+addEventListener('resize',()=>c1.size());
+function loop(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+ if(play){if(P<1){P=clamp(P+dt/(RM?.01:7));range.value=P*1000}else if((play.hold+=dt)>1.5){play=null;btn.textContent='Odtwórz'}}
+ C[cur].frame(t,P,dt);
+ requestAnimationFrame(loop);
+}
+const start=Math.max(0,C.findIndex(c=>'#'+c.id===location.hash));
+show(start);c1.size();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10. Kalendarz, który pęka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
+<style>
+:root{--bg:#ece6da;--ink:#191816;--acc:#2a3df2;--line:#cfc7b8;--mute:#5d574c;--tata:#191816}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 40px}
+.hero{position:relative;display:grid;grid-template-columns:minmax(280px,5fr) 7fr;gap:clamp(20px,4vw,56px);align-items:center;min-height:min(720px,86vh)}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.copy{position:relative;min-height:260px}
+.copy .st{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
+h1{font:400 clamp(40px,5.4vw,76px)/1.02 Newsreader,serif;letter-spacing:-.02em;margin:0 0 18px}
+h1 em{font-style:italic;color:var(--acc)}
+.sub{font-size:clamp(16px,1.4vw,19px);color:var(--mute);max-width:32ch;margin:0}
+.calwrap{position:relative}
+.cal{position:relative}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);font-size:12px;color:var(--mute);padding:0 2px 6px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:clamp(62px,8.4vw,96px);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cell{position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 7px;font-size:13px;color:var(--mute);background:var(--bg);will-change:transform}
+.cell.off{color:transparent}
+.chips{position:absolute;left:0;right:0;bottom:0;top:24px;pointer-events:none}
+.chip{position:absolute;white-space:nowrap;font-size:12px;line-height:1;padding:5px 7px;background:#fff;border:1px solid var(--line);border-radius:3px;color:var(--ink);transform-origin:0 0}
+.chip.r{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.target{position:absolute;left:6px;right:6px;bottom:7px;font-size:12px;line-height:1.15;color:#fff;opacity:0}
+.legend{display:flex;gap:22px;margin-top:14px;font-size:14px;color:var(--mute);opacity:0}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:16px 0 4px}
+.ctl button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font:500 15px Geist,sans-serif}
+.ctl label{display:flex;align-items:center;gap:12px;flex:1 1 320px;font-size:14px;color:var(--mute)}
+.ctl input{flex:1;accent-color:var(--acc);height:44px;margin:0}
+.ctl small{font-size:13px;color:var(--mute);flex-basis:100%}
+.title{font:500 15px Geist,sans-serif;color:var(--mute);margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="title">10. Kalendarz, który pęka</p>
+<div class="ctl">
+  <button id="play" type="button">Odtwórz</button>
+  <label for="p">chaos <input id="p" type="range" min="0" max="1000" value="0"> spokój</label>
+  <small>Na gotowej stronie ten suwak zastępuje przewijanie: Hero pokazuje chaos, a klamra na końcu ten sam motyw w spokoju.</small>
+</div>
+<section class="hero" aria-label="Koncepcja Kalendarz, który pęka">
+  <div class="copy">
+    <div class="st a"><h1>Jedna głowa to za mało na dwa domy.</h1><p class="sub">Cztery kanały, cztery miejsca, trzy przypomnienia, jedna głowa.</p></div>
+    <div class="st b" aria-hidden="true" style="opacity:0"><h1>Przestań pamiętać <em>za dwoje.</em></h1><p class="sub">Pomagamy rodzicom, którzy wychowują dziecko w dwóch domach, przestać pamiętać za dwoje.</p></div>
+  </div>
+  <div class="calwrap">
+    <div class="cal" id="cal">
+      <div class="dow"><span>pn</span><span>wt</span><span>śr</span><span>cz</span><span>pt</span><span>sb</span><span>nd</span></div>
+      <div class="grid" id="grid"></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="legend" id="legend"><span><i style="background:var(--acc)"></i>Ida</span><span><i style="background:var(--tata)"></i>tata</span></div>
+  </div>
+</section>
+</div>
+<script>
+gsap.registerPlugin(Flip);
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const grid=$('#grid'),chips=$('#chips'),range=$('#p'),btn=$('#play');
+// December 2026 starts on Tuesday -> offset 1
+const OFF=1,DAYS=31,CELLS=35;
+for(let i=0;i<CELLS;i++){const d=i-OFF+1,c=document.createElement('div');c.className='cell'+(d<1||d>DAYS?' off':'');c.textContent=d>=1&&d<=DAYS?d:'';c.dataset.w=Math.floor(i/7);grid.appendChild(c)}
+const cells=$$('.cell');
+// two calm targets: Thursdays in week 1 and week 2 (tydzień na tydzień)
+const T1=cells[1*7+3],T2=cells[2*7+3];
+T1.insertAdjacentHTML('beforeend','<span class="target" id="t1">Koncerty</span>');
+T2.insertAdjacentHTML('beforeend','<span class="target" id="t2">Rozliczenie</span>');
+const TEXT=['Zmiana terminu','mail ze szkoły','zrzut ekranu','Spójrz na Librusa','Kto zawozi skrzypce?','Struna i mostek','Kto płaci za naprawę?','Pęknięte skrzypce','SMS do taty','WhatsApp','Rozliczenie','Przelew bez tytułu','Lutnik','Koncerty','Gdzie są skrzypce?','ok'];
+// cells that get crowded (index into cells), more entries cluster mid-month
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const HOT=[8,9,10,10,10,11,15,16,17,17,17,17,18,22,3,4,24,25,10,17,9,16,11,18,23,2,30,31,17,10,12,19];
+const N=HOT.length,count={};
+HOT.forEach((ci,i)=>{const el=document.createElement('span');const t=TEXT[i%TEXT.length];el.className='chip'+(t==='ok'?' r':'');el.textContent=t;el.dataset.c=ci;el.dataset.k=count[ci]=(count[ci]||0)+1;chips.appendChild(el)});
+const chipEls=$$('.chip');
+let tl;
+function bgFor(el){return [0,2,4].includes(+el.dataset.w)?'#2a3df2':'#191816'}
+function place(){
+  const cr=chips.getBoundingClientRect();
+  chipEls.forEach(el=>{const c=cells[+el.dataset.c].getBoundingClientRect(),k=+el.dataset.k-1;
+    el.style.left=(c.left-cr.left+6+k*4)+'px';el.style.top=(c.top-cr.top+k*19-4)+'px'});
+}
+function build(){
+  const p=tl?tl.progress():0; if(tl)tl.kill();
+  gsap.set([...chipEls,...cells,'.target','#legend','.st'],{clearProps:'all'});
+  $('.st.b').style.opacity=0;
+  place();
+  // Flip.fit vars: each chip lands on one of the two calm entries
+  const fits=chipEls.map((el,i)=>{const tgt=(+el.dataset.c%7<=3&&+el.dataset.c<14)?$('#t1'):(i%2?$('#t1'):$('#t2'));return Flip.fit(el,tgt,{getVars:true,scale:true})});
+  tl=gsap.timeline({paused:true,defaults:{ease:'power2.inOut'}});
+  // 1. entries pile in, overflowing their cells
+  tl.from(chipEls,{opacity:0,y:-10,duration:.5,stagger:{each:3.6/N},ease:'power2.out'},0);
+  tl.to(chipEls,{rotation:()=>(rnd()-.5)*8,duration:3,stagger:{each:2/N}},1);
+  // 2. the grid breaks: cells shift apart, chips scatter
+  tl.to(cells,{x:()=>(rnd()-.5)*40,y:()=>(rnd()-.5)*34,rotation:()=>(rnd()-.5)*9,duration:1.1,ease:'power3.in',stagger:{each:.012,from:'center'}},4.1);
+  tl.to(chipEls,{x:()=>(rnd()-.5)*90,y:()=>(rnd()-.2)*70,rotation:()=>(rnd()-.5)*30,duration:1.1,ease:'power3.in',stagger:{each:.01,from:'random'}},4.1);
+  // 3. calm: grid reassembles in two colours, entries fold into two
+  tl.to(cells,{x:0,y:0,rotation:0,duration:1.4,stagger:{each:.01,from:'edges'}},6);
+  tl.to(cells.filter(c=>!c.classList.contains('off')),{backgroundColor:(i,t)=>bgFor(t),color:'#ece6da',duration:1.2},6.6);
+  chipEls.forEach((el,i)=>tl.to(el,{...fits[i],rotation:0,duration:1.4},6.2+i*.012));
+  tl.to(chipEls,{opacity:0,duration:.4},7.3);
+  tl.to('.target',{opacity:1,duration:.5},7.5);
+  tl.to('#legend',{opacity:1,duration:.6},7.8);
+  tl.to('.st.a',{opacity:0,duration:.6},8);
+  tl.to('.st.b',{opacity:1,duration:.8},8.4);
+  tl.to({},{duration:.6});
+  tl.progress(p);
+}
+gsap.config({nullTargetWarn:false});
+function setP(v){range.value=Math.round(v*1000);tl.progress(v);$('.st.a').setAttribute('aria-hidden',v>.85);$('.st.b').setAttribute('aria-hidden',v<=.85)}
+let play=null;
+range.addEventListener('input',()=>{if(play){play.kill();play=null;btn.textContent='Odtwórz'}setP(range.value/1000)});
+btn.addEventListener('click',()=>{
+  if(play){play.kill();play=null;btn.textContent='Odtwórz';return}
+  const s={p:tl.progress()>=1?0:tl.progress()};btn.textContent='Pauza';
+  play=gsap.to(s,{p:1,duration:(1-s.p)*10,ease:'none',onUpdate:()=>setP(s.p),onComplete:()=>{play=null;btn.textContent='Odtwórz'}});
+});
+document.fonts.ready.then(()=>{build();if(RM)setP(1);const h=location.hash.match(/p=([\d.]+)/);if(h)setP(+h[1]);});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(build,150)});
+</script>
+</body>
+</html>
+<!--
+SPEC (10. Kalendarz, który pęka)
+Idea: a December month grid is Ida's head; entries from every channel pile into the cells until the grid itself cracks apart.
+Interaction: chaos→calm slider (stand-in for scroll) scrubs one paused GSAP timeline; Play tweens the progress to 1 in ~10 s; reduced motion jumps to the calm state.
+Chaos state: ~32 white entry chips from the section 9 journey ("Spójrz na Librusa", "Kto zawozi skrzypce?", black "ok") stack past their cell borders, then cells and chips shift and tilt apart.
+Calm state: cells snap back, weeks alternate cobalt (Ida) and ink (tata), week on week; all chips Flip.fit into two entries, "Koncerty" and "Rozliczenie"; headline becomes "Przestań pamiętać za dwoje."
+Tech: vanilla JS, GSAP 3.12 + Flip (Flip.fit getVars, scale) baked into a scrubbable timeline, Newsreader + Geist, palette A (beż i kobalt); timeline rebuilt on resize keeping progress.
+-->
